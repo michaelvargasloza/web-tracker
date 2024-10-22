@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ConnectionService } from '../connection/connection.service';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -23,12 +24,13 @@ export class LoginComponent {
   email: string = '';
   password: string = '';
 
-  constructor(private connectionService: ConnectionService) {}
+  constructor(private connectionService: ConnectionService, private router: Router) {}
 
   onSubmit(): void {
     this.connectionService.login(this.email, this.password).subscribe(
       (response) => {
         console.log('Login successful', response);
+        this.router.navigate(['/main']);
       },
       (error) => {
         console.error('Login failed', error);
