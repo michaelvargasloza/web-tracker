@@ -1,4 +1,16 @@
-<div class="main-container">
-    <h1>Welcome, {{ userData?.name }}!</h1>
-    <p>You are logged in as {{ userData?.email }}.</p>
+<div id="device-list">
+    <h3>Dispositivos</h3>
+    <ul>
+        <li *ngFor="let device of devices">{{ device.name }}</li>
+    </ul>
 </div>
+<div>
+    <select id="map-style" (change)="onMapStyleChange($event)">
+        <option value="mapbox://styles/mapbox/streets-v11">Callejero</option>
+        <option value="mapbox://styles/mapbox/satellite-v9">Satélite</option>
+        <option value="mapbox://styles/mapbox/light-v10">Claro</option>
+        <option value="mapbox://styles/mapbox/dark-v10">Oscuro</option>
+        <option value="mapbox://styles/mapbox/outdoors-v11">Aventura</option>
+    </select>
+</div>
+<div id="map" class="match-parent"></div>
