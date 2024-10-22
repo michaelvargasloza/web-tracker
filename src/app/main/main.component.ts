@@ -3,7 +3,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import * as mapboxgl from 'mapbox-gl';
 import { ConnectionService } from '../connection/connection.service';
-import { AuthService } from '../auth/auth.service'; // Importa el servicio
+import { AuthService } from '../auth/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-main',
@@ -18,11 +19,14 @@ export class MainComponent implements OnInit {
   lat: number = -16.5008;
   lng: number = -68.1193;
   devices: any[] = [];
+  positions: any[] = [];
+  deviceData: any[] = [];
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
     private connectionService: ConnectionService,
-    private authService: AuthService // Inyecta el servicio
+    private authService: AuthService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -31,17 +35,18 @@ export class MainComponent implements OnInit {
         accessToken: 'pk.eyJ1IjoibWljaGFlbDE2NjkzIiwiYSI6ImNtMjlkcTJjbjA0NjEydG9kaGxtMmlmYjcifQ.OvZsYHqIS3PuaE7L2Q0TfA',
         container: 'map',
         style: this.style,
-        zoom: 13,
+        zoom: 12,
         center: [this.lng, this.lat],
         attributionControl: false,
       });
 
-      const email = this.authService.getEmail(); // Obtener el email del servicio
-      const password = this.authService.getPassword(); // Obtener la contraseña del servicio
+      const email = this.authService.getEmail();
+      const password = this.authService.getPassword();
       if (email && password) {
-        this.loadDevices(email, password); // Cargar dispositivos
+        this.loadDevices(email, password);
+        this.loadPositions(email, password);
       } else {
-        console.error('No se encontraron las credenciales del usuario.');
+        this.router.navigate(['/login']);
       }
     }
   }
@@ -50,12 +55,38 @@ export class MainComponent implements OnInit {
     this.connectionService.getDevices(email, password).subscribe(
       (data) => {
         this.devices = data;
-        console.log('Dispositivos:', this.devices);
+        this.getData();
       },
       (error) => {
         console.error('Error al obtener dispositivos:', error);
       }
     );
+  }
+
+  loadPositions(email: string, password: string) {
+    this.connectionService.getPositions(email, password).subscribe(
+      (data) => {
+        this.positions = data;
+        this.getData();
+      },
+      (error) => {
+        console.error('Error al obtener posiciones:', error);
+      }
+    );
+  }
+
+  getData() {
+    if (this.devices.length > 0 && this.positions.length > 0) {
+      this.deviceData = this.devices.map((device) => {
+        const position = this.positions.find(
+          (pos) => pos.id === device.positionId
+        );
+        return {
+          ...device,
+          position: position ? position : null,
+        };
+      });
+    }
   }
 
   onMapStyleChange(event: Event) {
@@ -64,5 +95,12 @@ export class MainComponent implements OnInit {
     if (this.map) {
       this.map.setStyle(newStyle);
     }
+  }
+
+  getBatteryClass(batteryLevel: number | undefined): string {
+    if (batteryLevel === undefined) return 'battery-empty';
+    if (batteryLevel >= 50) return 'battery-green';
+    if (batteryLevel >= 20) return 'battery-yellow';
+    return 'battery-red';
   }
 }

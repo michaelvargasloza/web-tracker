@@ -14,15 +14,13 @@ html, body {
 
 #device-list {
     background-color: #212121;
-    border-radius: 5px;
     color: white;
-    margin: 16px;
     padding: 16px;
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 300px;
+    width: 400px;
     overflow-y: auto;
 }
 
@@ -35,4 +33,66 @@ html, body {
     padding: 10px;
     border-radius: 5px;
     border: 1px solid #ccc;
+}
+
+#device-list {
+  padding: 0;
+  margin: 0;
+}
+
+ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.device-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+}
+
+.device-item:hover {
+  background-color: #303030;
+  cursor: pointer;
+}
+
+.device-info {
+  flex-grow: 1;
+  margin-left: 10px;
+}
+
+.device-icon {
+  background-color: #303030;
+  border-radius: 100px;
+  padding: 10px;
+  color: #555555;
+  transition: color 0.3s;
+  font-size: 20px;
+  margin: 10px;
+}
+
+.device-item:hover .device-icon {
+  background-color: #212121;
+}
+
+.battery-icon {
+  font-size: 20px;
+  margin: 10px;
+}
+
+.battery-green {
+  color: green;
+}
+
+.battery-yellow {
+  color: orange;
+}
+
+.battery-red {
+  color: red;
+}
+
+.battery-empty {
+  color: gray;
 }

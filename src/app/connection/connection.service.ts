@@ -9,6 +9,7 @@ import { tap } from 'rxjs/operators'; // Necesario para interceptar la respuesta
 export class ConnectionService {
   private apiUrl = 'http://www.trsrastreo.com.bo:8082/api/session';
   private devicesUrl = 'http://www.trsrastreo.com.bo:8082/api/devices';
+  private positionsUrl = 'http://www.trsrastreo.com.bo:8082/api/positions';
 
   private userData: any = null;
 
@@ -38,6 +39,14 @@ export class ConnectionService {
     });
 
     return this.http.get<any>(this.devicesUrl, { headers });
+  }
+
+  getPositions(email: string, password: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Authorization': 'Basic ' + btoa(`${email}:${password}`)
+    });
+
+    return this.http.get<any>(this.positionsUrl, { headers });
   }
 
   getUserData(): any {
