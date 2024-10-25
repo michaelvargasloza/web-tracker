@@ -1,13 +1,17 @@
 <div class="login-container">
-    <form (submit)="onSubmit()">
-        <mat-form-field>
-            <mat-label>Email</mat-label>
-            <input matInput [(ngModel)]="email" name="email" required>
-        </mat-form-field>
-        <mat-form-field>
-            <mat-label>Password</mat-label>
-            <input matInput [(ngModel)]="password" name="password" type="password" required>
-        </mat-form-field>
-        <button mat-raised-button color="primary" type="submit">Login</button>
-    </form>
+  <div class="logo-container">
+    <img src="/assets/codelab_isologo.png" alt="Codelab Software">
+  </div>
+  <form (submit)="onSubmit()" autocomplete="off">
+      <mat-form-field>
+          <mat-label>Usuario</mat-label>
+          <input matInput [(ngModel)]="email" name="email" required>
+      </mat-form-field>
+      <mat-form-field>
+          <mat-label>Password</mat-label>
+          <input matInput [(ngModel)]="password" name="password" type="password" required>
+      </mat-form-field>
+      <div *ngIf="errorMessage" class="error-message"><i class="device-icon material-icons">error</i> {{ errorMessage }}</div>
+      <button mat-raised-button type="submit">Login</button>
+  </form>
 </div>

@@ -24,10 +24,12 @@ import { AuthService } from '../auth/auth.service';
 export class LoginComponent {
   email: string = '';
   password: string = '';
+  errorMessage: string = '';
 
   constructor(private connectionService: ConnectionService, private router: Router, private authService: AuthService) {}
 
   onSubmit(): void {
+    this.errorMessage = '';
     this.connectionService.login(this.email, this.password).subscribe(
       (response) => {
         console.log('Login successful', response);
@@ -36,6 +38,7 @@ export class LoginComponent {
       },
       (error) => {
         console.error('Login failed', error);
+        this.errorMessage = 'Usuario o password incorrecto';
       }
     );
   }
