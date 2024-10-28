@@ -8,12 +8,12 @@
   align-items: center;
   justify-content: center;
   background-color: rgba(255, 255, 255, 0.8);
-  z-index: 9999; /* Asegúrate de que esté encima de otros elementos */
+  z-index: 9999;
 }
 
 .spinner {
-  border: 8px solid #f3f3f3; /* Color de fondo */
-  border-top: 8px solid #3498db; /* Color del spinner */
+  border: 8px solid #f3f3f3;
+  border-top: 8px solid #3498db;
   border-radius: 50%;
   width: 60px;
   height: 60px;
