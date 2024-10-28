@@ -32,7 +32,8 @@ export class MainComponent implements OnInit {
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.map = new mapboxgl.Map({
-        accessToken: 'pk.eyJ1IjoibWljaGFlbDE2NjkzIiwiYSI6ImNtMjlkcTJjbjA0NjEydG9kaGxtMmlmYjcifQ.OvZsYHqIS3PuaE7L2Q0TfA',
+        accessToken:
+          'pk.eyJ1IjoibWljaGFlbDE2NjkzIiwiYSI6ImNtMjlkcTJjbjA0NjEydG9kaGxtMmlmYjcifQ.OvZsYHqIS3PuaE7L2Q0TfA',
         container: 'map',
         style: this.style,
         zoom: 12,

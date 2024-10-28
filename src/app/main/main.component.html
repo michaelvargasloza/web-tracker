@@ -1,17 +1,20 @@
 <div id="device-list">
-  <h3>Dispositivos</h3>
   <ul>
     <li *ngFor="let device of deviceData" class="device-item">
       <i class="device-icon material-icons">smartphone</i>
       <div class="device-info">
-        <strong>Nombre:</strong> {{ device.name }}<br>
-        <strong>Estado:</strong> {{ device.status }}<br>
-        <strong>Nivel de Batería:</strong> {{ device.position?.attributes?.batteryLevel || '0' }}
+        <strong>Nombre:</strong> {{ device.name }}<br />
+        <strong>Estado:</strong> {{ device.status }}<br />
+        <strong>Nivel de Batería:</strong>
+        {{ device.position?.attributes?.batteryLevel || "0" }}
       </div>
       <i
         class="battery-icon material-icons"
         [ngClass]="getBatteryClass(device.position?.attributes?.batteryLevel)"
-        title="Nivel de batería: {{ device.position?.attributes?.batteryLevel }}%">
+        title="Nivel de batería: {{
+          device.position?.attributes?.batteryLevel
+        }}%"
+      >
         battery_full
       </i>
     </li>
