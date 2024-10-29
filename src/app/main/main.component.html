@@ -1,6 +1,6 @@
 <div id="device-list">
   <ul>
-    <li *ngFor="let device of deviceData" class="device-item">
+    <li *ngFor="let device of deviceData" class="device-item" (click)="zoomToDevice(device.position.longitude, device.position.latitude)">
       <i class="device-icon material-icons">smartphone</i>
       <div class="device-info">
         <strong>Nombre:</strong> {{ device.name }}<br />
@@ -11,9 +11,7 @@
       <i
         class="battery-icon material-icons"
         [ngClass]="getBatteryClass(device.position?.attributes?.batteryLevel)"
-        title="Nivel de batería: {{
-          device.position?.attributes?.batteryLevel
-        }}%"
+        title="Nivel de batería: {{ device.position?.attributes?.batteryLevel }}%"
       >
         battery_full
       </i>

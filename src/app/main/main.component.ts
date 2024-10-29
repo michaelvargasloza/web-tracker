@@ -6,6 +6,8 @@ import { ConnectionService } from '../connection/connection.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 
+import { Marker } from 'mapbox-gl';
+
 @Component({
   selector: 'app-main',
   templateUrl: './main.component.html',
@@ -21,6 +23,7 @@ export class MainComponent implements OnInit {
   devices: any[] = [];
   positions: any[] = [];
   deviceData: any[] = [];
+  markers: mapboxgl.Marker[] = [];
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
@@ -82,11 +85,36 @@ export class MainComponent implements OnInit {
         const position = this.positions.find(
           (pos) => pos.id === device.positionId
         );
+        if (position) {
+          this.addMarker(position.longitude, position.latitude);
+        }
         return {
           ...device,
           position: position ? position : null,
         };
       });
+      console.log(this.deviceData);
+    }
+  }
+
+  addMarker(lng: number, lat: number) {
+    const marker = new Marker()
+      .setLngLat([lng, lat])
+      .addTo(this.map!);
+    this.markers.push(marker);
+  }
+
+  zoomToDevice(longitude: number, latitude: number) {
+    if (!isNaN(longitude) && !isNaN(latitude)) {
+      if (this.map) {
+        this.map.flyTo({
+          center: [longitude, latitude],
+          zoom: 16,
+          essential: true,
+        });
+      }
+    } else {
+      console.error('Coordenadas inválidas en zoomToDevice:', longitude, latitude);
     }
   }
 
