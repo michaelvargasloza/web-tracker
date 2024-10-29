@@ -1,0 +1,11 @@
+<div class="modal-content">
+  <p>
+    <strong>{{ device?.name }}</strong>
+  </p>
+  <p>
+    <strong>Hora ajustada:</strong>
+    {{ getAdjustedTime(device?.position?.deviceTime) }}
+  </p>
+  <p><strong>Velocidad:</strong> {{ device?.position?.speed }} km/h</p>
+  <button (click)="closeModal()">Cerrar</button>
+</div>

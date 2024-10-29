@@ -7,13 +7,16 @@ import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 
 import { Marker } from 'mapbox-gl';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { MainModalComponent } from '../modal/main-modal/main-modal.component';
 
 @Component({
   selector: 'app-main',
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.css'],
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MainModalComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MainComponent implements OnInit {
   map: mapboxgl.Map | undefined;
@@ -24,6 +27,8 @@ export class MainComponent implements OnInit {
   positions: any[] = [];
   deviceData: any[] = [];
   markers: mapboxgl.Marker[] = [];
+  showModal = false;
+  selectedDevice: any;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
@@ -98,9 +103,7 @@ export class MainComponent implements OnInit {
   }
 
   addMarker(lng: number, lat: number) {
-    const marker = new Marker()
-      .setLngLat([lng, lat])
-      .addTo(this.map!);
+    const marker = new Marker().setLngLat([lng, lat]).addTo(this.map!);
     this.markers.push(marker);
   }
 
@@ -114,8 +117,22 @@ export class MainComponent implements OnInit {
         });
       }
     } else {
-      console.error('Coordenadas inválidas en zoomToDevice:', longitude, latitude);
+      console.error(
+        'Coordenadas inválidas en zoomToDevice:',
+        longitude,
+        latitude
+      );
     }
+  }
+
+  openModal(device: any) {
+    this.selectedDevice = device;
+    this.showModal = true;
+    console.log(this.selectedDevice);
+  }
+
+  closeModal() {
+    this.showModal = false;
   }
 
   onMapStyleChange(event: Event) {

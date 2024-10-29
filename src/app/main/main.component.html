@@ -1,6 +1,13 @@
 <div id="device-list">
   <ul>
-    <li *ngFor="let device of deviceData" class="device-item" (click)="zoomToDevice(device.position.longitude, device.position.latitude)">
+    <li
+      *ngFor="let device of deviceData"
+      class="device-item"
+      (click)="
+        zoomToDevice(device.position.longitude, device.position.latitude);
+        openModal(device)
+      "
+    >
       <i class="device-icon material-icons">smartphone</i>
       <div class="device-info">
         <strong>Nombre:</strong> {{ device.name }}<br />
@@ -11,14 +18,15 @@
       <i
         class="battery-icon material-icons"
         [ngClass]="getBatteryClass(device.position?.attributes?.batteryLevel)"
-        title="Nivel de batería: {{ device.position?.attributes?.batteryLevel }}%"
+        title="Nivel de batería: {{
+          device.position?.attributes?.batteryLevel
+        }}%"
       >
         battery_full
       </i>
     </li>
   </ul>
 </div>
-
 <div>
   <select id="map-style" (change)="onMapStyleChange($event)">
     <option value="mapbox://styles/mapbox/streets-v11">Callejero</option>
@@ -28,5 +36,9 @@
     <option value="mapbox://styles/mapbox/outdoors-v11">Aventura</option>
   </select>
 </div>
-
 <div id="map" class="match-parent"></div>
+<app-main-modal
+  *ngIf="showModal"
+  [device]="selectedDevice"
+  (close)="closeModal()"
+></app-main-modal>
