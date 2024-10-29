@@ -1,0 +1,8 @@
+{
+  "/api": {
+    "target": "https://geocode-maps.wialon.com",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}
