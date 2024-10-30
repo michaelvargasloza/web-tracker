@@ -16,16 +16,14 @@
         }}
       </i>
       <div class="device-info">
-        <strong>Nombre:</strong> {{ device.name }}<br />
-        <strong>Estado:</strong> {{ device.status }}<br />
-        <strong>Nivel de Batería:</strong>
-        {{ device.position?.attributes?.batteryLevel || "0" }}
+        {{ device.name }}<br />
+        {{ device.status === "online" ? "En línea" : "Fuera de línea" }}
       </div>
       <i
         class="battery-icon material-icons"
         [ngClass]="getBatteryClass(device.position?.attributes?.batteryLevel)"
         title="Nivel de batería: {{
-          device.position?.attributes?.batteryLevel
+          device.position?.attributes?.batteryLevel || 0
         }}%"
       >
         battery_full

@@ -6,10 +6,42 @@
   width: 90%;
   max-width: 400px;
   background-color: #242424;
-  color: white;
+  color: #b3b3b3;
   padding: 20px;
   margin: 8px;
-  border-radius: 8px 8px 8px 8px;
+  border-radius: 8px;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
   z-index: 20;
+}
+
+mat-list-item {
+  display: flex;
+  align-items: center;
+  color: #b3b3b3;
+}
+
+.device-icon {
+  margin-right: 8px;
+  color: #b3b3b3;
+}
+
+button[mat-raised-button] {
+  background-color: #1f92d0;
+  color: white;
+  font-weight: bold;
+  border-radius: 4px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+button[mat-raised-button]:hover {
+  background-color: #1067ae;
+}
+
+mat-list-item span {
+  overflow: hidden;
+  white-space: normal;
+  text-overflow: ellipsis;
+  flex: 1;
+  color: #b3b3b3; /* Asegura que el texto de la ubicación sea claro */
 }

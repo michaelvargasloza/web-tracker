@@ -1,11 +1,15 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { LocationService } from './../../location/location.service';
 import { Observable } from 'rxjs';
+import { MatGridListModule } from '@angular/material/grid-list';
+import { MatButtonModule } from '@angular/material/button';
+import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-main-modal',
   standalone: true,
-  imports: [],
+  imports: [MatGridListModule, MatButtonModule, MatListModule, MatIconModule],
   templateUrl: './main-modal.component.html',
   styleUrls: ['./main-modal.component.css'],
 })

@@ -1,12 +1,20 @@
 <div class="modal-content">
-  <p>
-    <strong>{{ device?.name }}</strong>
-  </p>
-  <p>
-    <strong>Hora ajustada:</strong>
-    {{ getAdjustedTime(device?.position?.deviceTime) }}
-  </p>
-  <p><strong>Velocidad:</strong> {{ device?.position?.speed }} km/h</p>
-  <p><strong>Ubicación:</strong> {{ location }}</p>
-  <button (click)="closeModal()">Cerrar</button>
+  <mat-list>
+    <mat-list-item style="text-align: center"
+      ><span>{{ device?.name }}</span></mat-list-item
+    >
+    <mat-list-item>
+      <mat-icon class="device-icon">schedule</mat-icon>
+      <span>{{ getAdjustedTime(device?.position?.deviceTime) }}</span>
+    </mat-list-item>
+    <mat-list-item>
+      <mat-icon class="device-icon">speed</mat-icon>
+      <span>{{ device?.position?.speed }} km/h</span>
+    </mat-list-item>
+    <mat-list-item>
+      <mat-icon class="device-icon">pin_drop</mat-icon>
+      <span>{{ location }}</span>
+    </mat-list-item>
+  </mat-list>
+  <button mat-raised-button (click)="closeModal()">Cerrar</button>
 </div>
