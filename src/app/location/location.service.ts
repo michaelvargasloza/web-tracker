@@ -1,69 +1,43 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, forkJoin, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of } from 'rxjs';
 import { map, catchError, shareReplay } from 'rxjs/operators';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LocationService {
-  private readonly WIALON_UID = '17029650';
-  private readonly WIALON_TOKEN = 'a4439492ba62a111e3f4108c1e6daf2058B91E6491939C9773352CDEF2B9B8107121A720';
+  private readonly endpoint =
+    'https://geocode-maps.wialon.com/hst-api.wialon.com/gis_geocode';
+  private readonly flags = '1255211008';
+  private readonly uid = '17029650';
   private cache = new Map<string, Observable<string>>();
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
-  // Función para geocodificación
-  geocode(coordinates: Array<{ lon: string, lat: string }>): Observable<string[]> {
-    const chunkSize = 400;
-    const coordinateChunks = this.chunkArray(coordinates, chunkSize);
-    const requests: Observable<any[]>[] = [];
+  getLocation(lat: string, lon: string): Observable<string> {
+    const cacheKey = `${lat},${lon}`;
+    if (this.cache.has(cacheKey)) {
+      return this.cache.get(cacheKey)!;
+    }
 
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${this.WIALON_TOKEN}`
-    });
+    const coords = JSON.stringify([{ lon: `${lon}`, lat: `${lat}` }]);
+    const url = `${this.endpoint}?coords=${coords}&flags=${this.flags}&uid=${this.uid}`;
 
-    coordinateChunks.forEach(chunk => {
-      const coordsString = JSON.stringify(chunk);
-      //const url = `/api/gis_geocode?coords=${coordsString}&flags=1255211008&uid=${this.WIALON_UID}`;
-      const url = `/api/gis_geocode?coords=${coordsString}&flags=1255211008&uid=${this.WIALON_UID}`;
+    console.log(url);
 
-      requests.push(this.http.get<any[]>(url, { headers }));
-    });
-
-    return requests.length ? forkJoin(requests).pipe(
-      map((responses: any[][]) => {
-        const flatResponses = responses.flat();
-        return flatResponses.map(response => response || '-');
+    const location$ = this.http.get<any[]>(url).pipe(
+      map((data) => {
+        return data && data.length > 0 ? data[0] : 'Dirección no disponible';
       }),
-      catchError(err => {
-        console.error('Error en la solicitud de geocodificación:', err);
-        return of([]);
-      })
-    ) : of([]);
-  }
+      catchError((err) => {
+        console.error('Error en la solicitud HTTP:', err);
+        return of('Error al obtener la ubicación');
+      }),
+      shareReplay(1)
+    );
 
-  // Función para obtener ubicación almacenada en caché
-  getCachedLocation(lat: string, lon: string): Observable<string> {
-    const key = `${lat},${lon}`;
-    if (!this.cache.has(key)) {
-      const coordinates = [{ lon, lat }];
-      const location$ = this.geocode(coordinates).pipe(
-        map(locations => locations[0] || '-'),
-        catchError(() => of('Error al obtener la ubicación')),
-        shareReplay(1)
-      );
-      this.cache.set(key, location$);
-    }
-    return this.cache.get(key)!;
-  }
-
-  // Función para dividir un array en chunks
-  private chunkArray(arr: any[], chunkSize: number): any[][] {
-    const chunks = [];
-    for (let i = 0; i < arr.length; i += chunkSize) {
-      chunks.push(arr.slice(i, i + chunkSize));
-    }
-    return chunks;
+    this.cache.set(cacheKey, location$);
+    return location$;
   }
 }

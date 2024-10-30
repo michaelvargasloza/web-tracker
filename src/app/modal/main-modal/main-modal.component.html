@@ -7,5 +7,6 @@
     {{ getAdjustedTime(device?.position?.deviceTime) }}
   </p>
   <p><strong>Velocidad:</strong> {{ device?.position?.speed }} km/h</p>
+  <p><strong>Ubicación:</strong> {{ location }}</p>
   <button (click)="closeModal()">Cerrar</button>
 </div>

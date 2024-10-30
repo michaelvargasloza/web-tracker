@@ -8,7 +8,13 @@
         openModal(device)
       "
     >
-      <i class="device-icon material-icons">smartphone</i>
+      <i class="device-icon material-icons">
+        {{
+          device.position?.protocol === "osmand"
+            ? "smartphone"
+            : "directions_car"
+        }}
+      </i>
       <div class="device-info">
         <strong>Nombre:</strong> {{ device.name }}<br />
         <strong>Estado:</strong> {{ device.status }}<br />

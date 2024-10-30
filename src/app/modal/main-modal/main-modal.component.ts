@@ -1,4 +1,6 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { LocationService } from './../../location/location.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-main-modal',
@@ -7,9 +9,53 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   templateUrl: './main-modal.component.html',
   styleUrls: ['./main-modal.component.css'],
 })
-export class MainModalComponent {
+export class MainModalComponent implements OnInit {
   @Input() device: any;
   @Output() close = new EventEmitter<void>();
+
+  location: string | undefined;
+
+  constructor(private locationService: LocationService) {}
+
+  ngOnInit(): void {
+    if (this.device?.position?.latitude && this.device?.position?.longitude) {
+      this.getLocationHTML(
+        this.device.position.latitude,
+        this.device.position.longitude
+      ).subscribe(
+        (location) => {
+          this.location = location;
+          console.log(this.location);
+        },
+        (error) => {
+          console.error('Error al obtener la ubicación:', error);
+          this.location = 'Error al obtener la ubicación';
+        }
+      );
+    }
+  }
+
+  ngOnChanges(): void {
+    if (this.device?.position?.latitude && this.device?.position?.longitude) {
+      this.getLocationHTML(
+        this.device.position.latitude,
+        this.device.position.longitude
+      ).subscribe(
+        (location) => {
+          this.location = location;
+          console.log(this.location);
+        },
+        (error) => {
+          console.error('Error al obtener la ubicación:', error);
+          this.location = 'Error al obtener la ubicación';
+        }
+      );
+    }
+  }
+
+  getLocationHTML(latitude: string, longitude: string): Observable<string> {
+    return this.locationService.getLocation(latitude, longitude);
+  }
 
   closeModal() {
     this.close.emit();
@@ -19,8 +65,6 @@ export class MainModalComponent {
     if (!deviceTime) return '';
 
     const date = new Date(deviceTime);
-    date.setHours(date.getHours());
-
     return date.toLocaleString('es-BO', {
       day: '2-digit',
       month: '2-digit',
