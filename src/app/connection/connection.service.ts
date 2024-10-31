@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators'; // Necesario para interceptar la respuesta del login
+import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -28,7 +28,6 @@ export class ConnectionService {
     return this.http.post<any>(this.apiUrl, body.toString(), { headers }).pipe(
       tap((response) => {
         this.userData = response;
-        console.log('Datos de usuario almacenados:', this.userData);
       })
     );
   }

@@ -1,6 +1,5 @@
 import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { CommonModule } from '@angular/common';
+import { isPlatformBrowser, CommonModule } from '@angular/common';
 import * as mapboxgl from 'mapbox-gl';
 import { ConnectionService } from '../connection/connection.service';
 import { AuthService } from '../auth/auth.service';
@@ -49,14 +48,25 @@ export class MainComponent implements OnInit {
         attributionControl: false,
       });
 
-      const email = this.authService.getEmail();
-      const password = this.authService.getPassword();
-      if (email && password) {
+      if (this.authService.isAuthenticated()) {
+        const email = this.authService.getEmail()!;
+        const password = this.authService.getPassword()!;
         this.loadDevices(email, password);
         this.loadPositions(email, password);
       } else {
         this.router.navigate(['/login']);
       }
+    }
+  }
+
+  ngOnRefresh(): void {
+    if (this.authService.isAuthenticated()) {
+      const email = this.authService.getEmail()!;
+      const password = this.authService.getPassword()!;
+      this.loadDevices(email, password);
+      this.loadPositions(email, password);
+    } else {
+      this.router.navigate(['/login']);
     }
   }
 
@@ -98,7 +108,6 @@ export class MainComponent implements OnInit {
           position: position ? position : null,
         };
       });
-      console.log(this.deviceData);
     }
   }
 
@@ -128,7 +137,6 @@ export class MainComponent implements OnInit {
   openModal(device: any) {
     this.selectedDevice = device;
     this.showModal = true;
-    console.log(this.selectedDevice);
   }
 
   closeModal() {
@@ -148,5 +156,10 @@ export class MainComponent implements OnInit {
     if (batteryLevel >= 50) return 'battery-green';
     if (batteryLevel >= 20) return 'battery-yellow';
     return 'battery-red';
+  }
+
+  logout() {
+    this.authService.clearCredentials();
+    this.router.navigate(['/login']);
   }
 }

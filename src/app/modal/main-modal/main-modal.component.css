@@ -43,5 +43,5 @@ mat-list-item span {
   white-space: normal;
   text-overflow: ellipsis;
   flex: 1;
-  color: #b3b3b3; /* Asegura que el texto de la ubicación sea claro */
+  color: #b3b3b3;
 }

@@ -24,17 +24,8 @@ body {
   width: 400px;
   overflow-y: auto;
   z-index: 2;
-}
-
-#map-style {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 1;
-  background-color: white;
-  padding: 10px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+  display: flex;
+  flex-direction: column;
 }
 
 ul {
@@ -64,13 +55,9 @@ ul {
   border-radius: 100px;
   padding: 10px;
   color: #555555;
-  transition: color 0.3s;
   font-size: 20px;
   margin: 10px;
-}
-
-.device-item:hover .device-icon {
-  background-color: #212121;
+  transition: color 0.3s;
 }
 
 .battery-icon {
@@ -92,4 +79,32 @@ ul {
 
 .battery-empty {
   color: gray;
+}
+
+.down-menu {
+  margin-top: auto;
+  background-color: #121212;
+  display: flex;
+  align-items: center;
+  justify-content: right;
+}
+
+.logout-button {
+  margin-top: auto;
+  padding: 8px;
+  text-align: center;
+  cursor: pointer;
+  background-color: #121212;
+  display: flex;
+  align-items: center;
+  justify-content: right;
+}
+
+.logout-button:hover {
+  background-color: #303030;
+}
+
+.logout-button i {
+  font-size: 20px;
+  margin-right: 8px;
 }

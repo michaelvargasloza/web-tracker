@@ -24,14 +24,11 @@ export class LocationService {
     const coords = JSON.stringify([{ lon: `${lon}`, lat: `${lat}` }]);
     const url = `${this.endpoint}?coords=${coords}&flags=${this.flags}&uid=${this.uid}`;
 
-    console.log(url);
-
     const location$ = this.http.get<any[]>(url).pipe(
       map((data) => {
-        return data && data.length > 0 ? data[0] : 'Dirección no disponible';
+        return data && data.length > 0 ? data[0] : '-';
       }),
       catchError((err) => {
-        console.error('Error en la solicitud HTTP:', err);
         return of('Error al obtener la ubicación');
       }),
       shareReplay(1)

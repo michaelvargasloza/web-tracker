@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ConnectionService } from '../connection/connection.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -23,7 +23,7 @@ import { PreloaderComponent } from '../preloader/preloader.component';
     PreloaderComponent,
   ],
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   email: string = '';
   password: string = '';
   errorMessage: string = '';
@@ -35,21 +35,24 @@ export class LoginComponent {
     private authService: AuthService
   ) {}
 
+  ngOnInit(): void {
+    if (this.authService.isAuthenticated()) {
+      this.router.navigate(['/main']);
+    }
+  }
+
   onSubmit(): void {
     this.loading = true;
     this.errorMessage = '';
     this.connectionService.login(this.email, this.password).subscribe(
-      (response) => {
-        console.log('Login successful', response);
+      () => {
         this.authService.setCredentials(this.email, this.password);
-
         setTimeout(() => {
           this.router.navigate(['/main']);
           this.loading = false;
         }, 2000);
       },
-      (error) => {
-        console.error('Login failed', error);
+      () => {
         this.errorMessage = 'Usuario o password incorrecto';
         this.loading = false;
       }

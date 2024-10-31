@@ -29,10 +29,8 @@ export class MainModalComponent implements OnInit {
       ).subscribe(
         (location) => {
           this.location = location;
-          console.log(this.location);
         },
-        (error) => {
-          console.error('Error al obtener la ubicación:', error);
+        () => {
           this.location = 'Error al obtener la ubicación';
         }
       );
@@ -47,10 +45,8 @@ export class MainModalComponent implements OnInit {
       ).subscribe(
         (location) => {
           this.location = location;
-          console.log(this.location);
         },
-        (error) => {
-          console.error('Error al obtener la ubicación:', error);
+        () => {
           this.location = 'Error al obtener la ubicación';
         }
       );
