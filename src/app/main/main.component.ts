@@ -1,7 +1,7 @@
 import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import * as mapboxgl from 'mapbox-gl';
-import { ConnectionService } from '../connection/connection.service';
+import { ConnectionService } from '../services/connection/connection.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 
@@ -101,7 +101,7 @@ export class MainComponent implements OnInit {
           (pos) => pos.id === device.positionId
         );
         if (position) {
-          this.addMarker(position.longitude, position.latitude);
+          this.addMarker(position.longitude, position.latitude, position.protocol);
         }
         return {
           ...device,
@@ -111,8 +111,29 @@ export class MainComponent implements OnInit {
     }
   }
 
-  addMarker(lng: number, lat: number) {
-    const marker = new Marker().setLngLat([lng, lat]).addTo(this.map!);
+  addMarker(lng: number, lat: number, protocol: string) {
+    const el = document.createElement('div');
+    el.className = 'custom-marker';
+
+    if (protocol === "osmand"){
+      el.style.backgroundImage = 'url("assets/material_icons/smartphone.png")';
+    } else {
+      el.style.backgroundImage = 'url("assets/material_icons/directions_car.png")';
+    }
+
+    el.style.backgroundPosition = 'center'
+    el.style.backgroundColor = '#1f92d0';
+    el.style.borderRadius = '50%';
+    el.style.backgroundSize = 'contain';
+    el.style.padding = '7px';
+    el.style.backgroundOrigin = 'content-box';
+    el.style.backgroundRepeat = 'no-repeat';
+    el.style.width = '28px';
+    el.style.height = '28px';
+
+    const marker = new mapboxgl.Marker(el)
+      .setLngLat([lng, lat])
+      .addTo(this.map!);
     this.markers.push(marker);
   }
 

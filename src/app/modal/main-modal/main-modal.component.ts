@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { LocationService } from './../../location/location.service';
+import { LocationService } from './../../services/location/location.service';
 import { Observable } from 'rxjs';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
