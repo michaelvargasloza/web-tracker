@@ -13,19 +13,54 @@ body {
   padding: 0;
 }
 
-#device-list {
-  background-color: #212121;
-  color: white;
-  padding: 16px;
+.map-style {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  background-color: #ffffff;
+  padding: 7px;
+  border-radius: 5px;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+  font-size: 14px;
+}
+
+.device {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 400px;
-  overflow-y: auto;
-  z-index: 2;
+  width: 380px;
   display: flex;
   flex-direction: column;
+  z-index: 3;
+}
+
+#device-search {
+  padding: 20px;
+  background-color: #212121;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#device-search input {
+  width: 90%;
+  padding: 12px;
+  font-size: 14px;
+  color: white;
+  background-color: #303030;
+  border: none;
+  border-radius: 4px;
+  outline: none;
+}
+
+#device-list {
+  background-color: #212121;
+  color: white;
+  padding: 16px;
+  overflow-y: auto;
+  flex-grow: 1;
 }
 
 ul {
@@ -82,29 +117,27 @@ ul {
 }
 
 .down-menu {
-  margin-top: auto;
   background-color: #121212;
   display: flex;
   align-items: center;
-  justify-content: right;
+  justify-content: space-around;
+  padding: 10px;
+  flex-shrink: 0;
 }
 
 .logout-button {
-  margin-top: auto;
-  padding: 8px;
   text-align: center;
+  color: white;
   cursor: pointer;
-  background-color: #121212;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: right;
-}
-
-.logout-button:hover {
-  background-color: #303030;
 }
 
 .logout-button i {
-  font-size: 20px;
-  margin-right: 8px;
+  font-size: 24px;
+}
+
+.logout-button span {
+  font-size: 12px;
 }

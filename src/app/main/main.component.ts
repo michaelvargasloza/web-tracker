@@ -1,10 +1,10 @@
 import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import * as mapboxgl from 'mapbox-gl';
 import { ConnectionService } from '../services/connection/connection.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
-
 import { Marker } from 'mapbox-gl';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MainModalComponent } from '../modal/main-modal/main-modal.component';
@@ -14,7 +14,7 @@ import { MainModalComponent } from '../modal/main-modal/main-modal.component';
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.css'],
   standalone: true,
-  imports: [CommonModule, MainModalComponent],
+  imports: [CommonModule, FormsModule, MainModalComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MainComponent implements OnInit {
@@ -28,6 +28,8 @@ export class MainComponent implements OnInit {
   markers: mapboxgl.Marker[] = [];
   showModal = false;
   selectedDevice: any;
+  filteredDevices: any[] = [];
+  searchQuery: string = '';
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
@@ -75,6 +77,7 @@ export class MainComponent implements OnInit {
       (data) => {
         this.devices = data;
         this.getData();
+        this.filterDevices();
       },
       (error) => {
         console.error('Error al obtener dispositivos:', error);
@@ -97,9 +100,7 @@ export class MainComponent implements OnInit {
   getData() {
     if (this.devices.length > 0 && this.positions.length > 0) {
       this.deviceData = this.devices.map((device) => {
-        const position = this.positions.find(
-          (pos) => pos.id === device.positionId
-        );
+        const position = this.positions.find((pos) => pos.id === device.positionId);
         if (position) {
           this.addMarker(position.longitude, position.latitude, position.protocol);
         }
@@ -108,14 +109,21 @@ export class MainComponent implements OnInit {
           position: position ? position : null,
         };
       });
+      this.filterDevices();
     }
+  }
+
+  filterDevices() {
+    this.filteredDevices = this.deviceData.filter(device =>
+      device.name.toLowerCase().includes(this.searchQuery.toLowerCase())
+    );
   }
 
   addMarker(lng: number, lat: number, protocol: string) {
     const el = document.createElement('div');
     el.className = 'custom-marker';
 
-    if (protocol === "osmand"){
+    if (protocol === "osmand") {
       el.style.backgroundImage = 'url("assets/material_icons/smartphone.png")';
     } else {
       el.style.backgroundImage = 'url("assets/material_icons/directions_car.png")';
@@ -146,12 +154,6 @@ export class MainComponent implements OnInit {
           essential: true,
         });
       }
-    } else {
-      console.error(
-        'Coordenadas inválidas en zoomToDevice:',
-        longitude,
-        latitude
-      );
     }
   }
 

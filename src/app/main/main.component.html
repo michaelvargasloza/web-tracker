@@ -1,43 +1,66 @@
-<div id="device-list">
-  <ul>
-    <li
-      *ngFor="let device of deviceData"
-      class="device-item"
-      (click)="
-        zoomToDevice(device.position.longitude, device.position.latitude);
-        openModal(device)
-      "
-    >
-      <i class="device-icon material-icons">
-        {{
-          device.position?.protocol === "osmand"
-            ? "smartphone"
-            : "directions_car"
-        }}
-      </i>
-      <div class="device-info">
-        {{ device.name }}<br />
-        {{ device.status === "online" ? "En línea" : "Fuera de línea" }}
-      </div>
-      <i
-        class="battery-icon material-icons"
-        [ngClass]="getBatteryClass(device.position?.attributes?.batteryLevel)"
-        title="Nivel de batería: {{
-          device.position?.attributes?.batteryLevel || 0
-        }}%"
+<div class="device">
+  <div id="device-search">
+    <input
+      type="text"
+      [(ngModel)]="searchQuery"
+      (ngModelChange)="filterDevices()"
+      placeholder="Buscar dispositivo"
+    />
+  </div>
+  <div id="device-list">
+    <ul>
+      <li
+        *ngFor="let device of filteredDevices"
+        class="device-item"
+        (click)="
+          device.position?.longitude && device.position?.latitude
+            ? zoomToDevice(device.position.longitude, device.position.latitude)
+            : null;
+          openModal(device)
+        "
       >
-        battery_full
-      </i>
-    </li>
-  </ul>
+        <i class="device-icon material-icons">
+          {{
+            device.position?.protocol === "osmand"
+              ? "smartphone"
+              : "directions_car"
+          }}
+        </i>
+        <div class="device-info">
+          {{ device.name }}<br />
+          {{ device.status === "online" ? "En línea" : "Fuera de línea" }}
+        </div>
+        <i
+          class="battery-icon material-icons"
+          [ngClass]="getBatteryClass(device.position?.attributes?.batteryLevel)"
+          title="Nivel de batería: {{
+            device.position?.attributes?.batteryLevel || 0
+          }}%"
+        >
+          battery_full
+        </i>
+      </li>
+    </ul>
+  </div>
+
   <div class="down-menu">
-    <div class="logout-button" (click)="logout()" title="Cerrar sesión">
+    <div class="logout-button" title="Mapa">
+      <i class="device-icon material-icons">map</i>
+      <span>Mapa</span>
+    </div>
+    <div class="logout-button" title="Reportes">
+      <i class="device-icon material-icons">assignment</i>
+      <span>Reportes</span>
+    </div>
+    <div class="logout-button" (click)="logout()" title="Salir">
       <i class="device-icon material-icons">logout</i>
+      <span>Salir</span>
     </div>
   </div>
 </div>
+
 <div>
-  <select id="map-style" (change)="onMapStyleChange($event)">
+  <select class="map-style" (change)="onMapStyleChange($event)">
     <option value="mapbox://styles/mapbox/streets-v11">Callejero</option>
     <option value="mapbox://styles/mapbox/satellite-v9">Satélite</option>
     <option value="mapbox://styles/mapbox/light-v10">Claro</option>
@@ -45,7 +68,9 @@
     <option value="mapbox://styles/mapbox/outdoors-v11">Aventura</option>
   </select>
 </div>
+
 <div id="map" class="match-parent"></div>
+
 <app-main-modal
   *ngIf="showModal"
   [device]="selectedDevice"
