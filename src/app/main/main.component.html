@@ -1,4 +1,4 @@
-<div class="device">
+<div class="device" [ngClass]="{ collapsed: !showDeviceContent }">
   <div id="device-search" *ngIf="showDeviceContent">
     <input
       type="text"
@@ -42,21 +42,23 @@
       </li>
     </ul>
   </div>
-  <div class="device-menu">
-    <div class="device-button" title="Mapa" (click)="toggleDeviceContent()">
-      <i class="device-icon material-icons">map</i>
-      <span>Mapa</span>
-    </div>
-    <div class="device-button" title="Reportes">
-      <i class="device-icon material-icons">assignment</i>
-      <span>Reportes</span>
-    </div>
-    <div class="device-button" (click)="logout()" title="Salir">
-      <i class="device-icon material-icons">logout</i>
-      <span>Salir</span>
-    </div>
+</div>
+
+<div class="device-menu">
+  <div class="device-button" title="Mapa" (click)="toggleDeviceContent()">
+    <i class="device-icon material-icons">map</i>
+    <span>Mapa</span>
+  </div>
+  <div class="device-button" title="Reportes">
+    <i class="device-icon material-icons">assignment</i>
+    <span>Reportes</span>
+  </div>
+  <div class="device-button" (click)="logout()" title="Salir">
+    <i class="device-icon material-icons">logout</i>
+    <span>Salir</span>
   </div>
 </div>
+
 <div>
   <select class="map-style" (change)="onMapStyleChange($event)">
     <option value="mapbox://styles/mapbox/streets-v11">Callejero</option>
@@ -66,7 +68,9 @@
     <option value="mapbox://styles/mapbox/outdoors-v11">Aventura</option>
   </select>
 </div>
+
 <div id="map" class="map"></div>
+
 <app-main-modal
   *ngIf="showModal"
   [device]="selectedDevice"

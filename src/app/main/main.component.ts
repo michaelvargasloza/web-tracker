@@ -101,9 +101,15 @@ export class MainComponent implements OnInit {
   getData() {
     if (this.devices.length > 0 && this.positions.length > 0) {
       this.deviceData = this.devices.map((device) => {
-        const position = this.positions.find((pos) => pos.id === device.positionId);
+        const position = this.positions.find(
+          (pos) => pos.id === device.positionId
+        );
         if (position) {
-          this.addMarker(position.longitude, position.latitude, position.protocol);
+          this.addMarker(
+            position.longitude,
+            position.latitude,
+            position.protocol
+          );
         }
         return {
           ...device,
@@ -115,7 +121,7 @@ export class MainComponent implements OnInit {
   }
 
   filterDevices() {
-    this.filteredDevices = this.deviceData.filter(device =>
+    this.filteredDevices = this.deviceData.filter((device) =>
       device.name.toLowerCase().includes(this.searchQuery.toLowerCase())
     );
   }
@@ -124,13 +130,14 @@ export class MainComponent implements OnInit {
     const el = document.createElement('div');
     el.className = 'custom-marker';
 
-    if (protocol === "osmand") {
+    if (protocol === 'osmand') {
       el.style.backgroundImage = 'url("assets/material_icons/smartphone.png")';
     } else {
-      el.style.backgroundImage = 'url("assets/material_icons/directions_car.png")';
+      el.style.backgroundImage =
+        'url("assets/material_icons/directions_car.png")';
     }
 
-    el.style.backgroundPosition = 'center'
+    el.style.backgroundPosition = 'center';
     el.style.backgroundColor = '#1f92d0';
     el.style.borderRadius = '50%';
     el.style.backgroundSize = 'contain';
