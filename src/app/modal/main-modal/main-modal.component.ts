@@ -75,4 +75,9 @@ export class MainModalComponent implements OnInit {
       hour12: false,
     });
   }
+
+  round(value: number | undefined, decimals: number): number {
+    if (value === undefined) return 0;
+    return parseFloat(value.toFixed(decimals));
+  }
 }

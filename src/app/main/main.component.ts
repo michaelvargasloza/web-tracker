@@ -30,6 +30,7 @@ export class MainComponent implements OnInit {
   selectedDevice: any;
   filteredDevices: any[] = [];
   searchQuery: string = '';
+  showDeviceContent: boolean = true;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
@@ -179,6 +180,10 @@ export class MainComponent implements OnInit {
     if (batteryLevel >= 50) return 'battery-green';
     if (batteryLevel >= 20) return 'battery-yellow';
     return 'battery-red';
+  }
+
+  toggleDeviceContent() {
+    this.showDeviceContent = !this.showDeviceContent;
   }
 
   logout() {

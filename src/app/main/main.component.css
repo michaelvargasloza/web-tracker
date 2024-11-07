@@ -6,7 +6,7 @@ body {
   overflow: hidden;
 }
 
-.match-parent {
+.map {
   width: 100vw;
   height: 100vh;
   margin: 0;
@@ -17,7 +17,7 @@ body {
   position: absolute;
   top: 16px;
   right: 16px;
-  z-index: 4;
+  z-index: 3;
   background-color: #ffffff;
   padding: 7px;
   border-radius: 5px;
@@ -30,10 +30,11 @@ body {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 380px;
+  width: 500px;
   display: flex;
   flex-direction: column;
-  z-index: 3;
+  z-index: 4;
+  user-select: none;
 }
 
 #device-search {
@@ -116,16 +117,20 @@ ul {
   color: gray;
 }
 
-.down-menu {
+.device-menu {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 500px;
   background-color: #121212;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 10px;
-  flex-shrink: 0;
+  z-index: 4;
+  transition: opacity 0.5s ease;
 }
 
-.logout-button {
+.device-button {
   text-align: center;
   color: white;
   cursor: pointer;
@@ -134,10 +139,10 @@ ul {
   align-items: center;
 }
 
-.logout-button i {
+.device-button i {
   font-size: 24px;
 }
 
-.logout-button span {
+.device-button span {
   font-size: 12px;
 }

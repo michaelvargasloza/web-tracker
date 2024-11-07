@@ -1,5 +1,5 @@
 <div class="device">
-  <div id="device-search">
+  <div id="device-search" *ngIf="showDeviceContent">
     <input
       type="text"
       [(ngModel)]="searchQuery"
@@ -7,7 +7,7 @@
       placeholder="Buscar dispositivo"
     />
   </div>
-  <div id="device-list">
+  <div id="device-list" *ngIf="showDeviceContent">
     <ul>
       <li
         *ngFor="let device of filteredDevices"
@@ -42,23 +42,21 @@
       </li>
     </ul>
   </div>
-
-  <div class="down-menu">
-    <div class="logout-button" title="Mapa">
+  <div class="device-menu">
+    <div class="device-button" title="Mapa" (click)="toggleDeviceContent()">
       <i class="device-icon material-icons">map</i>
       <span>Mapa</span>
     </div>
-    <div class="logout-button" title="Reportes">
+    <div class="device-button" title="Reportes">
       <i class="device-icon material-icons">assignment</i>
       <span>Reportes</span>
     </div>
-    <div class="logout-button" (click)="logout()" title="Salir">
+    <div class="device-button" (click)="logout()" title="Salir">
       <i class="device-icon material-icons">logout</i>
       <span>Salir</span>
     </div>
   </div>
 </div>
-
 <div>
   <select class="map-style" (change)="onMapStyleChange($event)">
     <option value="mapbox://styles/mapbox/streets-v11">Callejero</option>
@@ -68,9 +66,7 @@
     <option value="mapbox://styles/mapbox/outdoors-v11">Aventura</option>
   </select>
 </div>
-
-<div id="map" class="match-parent"></div>
-
+<div id="map" class="map"></div>
 <app-main-modal
   *ngIf="showModal"
   [device]="selectedDevice"
