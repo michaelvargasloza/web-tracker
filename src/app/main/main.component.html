@@ -14,7 +14,11 @@
         class="device-item"
         (click)="
           device.position?.longitude && device.position?.latitude
-            ? zoomToDevice(device.position.longitude, device.position.latitude)
+            ? zoomToDevice(
+                device.position.longitude,
+                device.position.latitude,
+                device.id
+              )
             : null;
           openModal(device)
         "

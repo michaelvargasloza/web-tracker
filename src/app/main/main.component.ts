@@ -30,7 +30,9 @@ export class MainComponent implements OnInit {
   filteredDevices: any[] = [];
   searchQuery: string = '';
   showDeviceContent: boolean = true;
-  private refreshIntervalId: any;
+  refreshIntervalId: any;
+  highlightedDeviceId: number | null = null;
+  selectedDeviceId: number | null = null;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
@@ -126,10 +128,19 @@ export class MainComponent implements OnInit {
 
   getData() {
     if (this.devices.length > 0 && this.positions.length > 0) {
+      this.clearMarkers();
+
       this.deviceData = this.devices.map((device) => {
-        const position = this.positions.find((pos) => pos.id === device.positionId);
+        const position = this.positions.find(
+          (pos) => pos.id === device.positionId
+        );
         if (position) {
-          this.addMarker(position.longitude, position.latitude, position.protocol, device);
+          this.addMarker(
+            position.longitude,
+            position.latitude,
+            position.protocol,
+            device
+          );
         }
         return {
           ...device,
@@ -138,6 +149,11 @@ export class MainComponent implements OnInit {
       });
       this.filterDevices();
     }
+  }
+
+  clearMarkers() {
+    this.markers.forEach((marker) => marker.remove());
+    this.markers = [];
   }
 
   filterDevices() {
@@ -150,14 +166,12 @@ export class MainComponent implements OnInit {
     const el = document.createElement('div');
     el.className = 'custom-marker';
 
-    if (protocol === 'osmand') {
-      el.style.backgroundImage = 'url("assets/material_icons/smartphone.png")';
-    } else {
-      el.style.backgroundImage = 'url("assets/material_icons/directions_car.png")';
-    }
+    el.style.backgroundImage =
+      protocol === 'osmand'
+        ? 'url("assets/material_icons/smartphone.png")'
+        : 'url("assets/material_icons/directions_car.png")';
 
     el.style.backgroundPosition = 'center';
-    el.style.backgroundColor = '#1f92d0';
     el.style.borderRadius = '50%';
     el.style.backgroundSize = 'contain';
     el.style.padding = '7px';
@@ -166,34 +180,56 @@ export class MainComponent implements OnInit {
     el.style.width = '28px';
     el.style.height = '28px';
 
+    if (this.highlightedDeviceId === device.id) {
+      el.style.backgroundColor = '#15559c';
+      el.style.zIndex = '2';
+    } else {
+      el.style.backgroundColor = '#1f92d0';
+    }
+
     const marker = new mapboxgl.Marker(el)
       .setLngLat([lng, lat])
       .addTo(this.map!);
 
     marker.getElement().addEventListener('click', () => {
+      this.highlightedDeviceId = device.id;
+      this.selectedDeviceId = device.id;
+
+      this.getData();
+
       this.openModal(device);
     });
 
     this.markers.push(marker);
   }
 
-  zoomToDevice(longitude: number, latitude: number) {
+  zoomToDevice(longitude: number, latitude: number, deviceId: number) {
+    this.selectedDeviceId = deviceId;
+    this.highlightedDeviceId = deviceId;
+
     if (!isNaN(longitude) && !isNaN(latitude)) {
       if (this.map) {
         this.map.flyTo({
           center: [longitude, latitude],
-          zoom: 16,
+          zoom: 20,
           essential: true,
         });
       }
     }
+
+    this.getData();
   }
 
   openModal(device: any) {
     this.selectedDevice = this.devices.find((d) => d.id === device.id);
     if (this.selectedDevice) {
-      const position = this.positions.find((pos) => pos.id === this.selectedDevice.positionId);
-      this.selectedDevice = { ...this.selectedDevice, position: position ? position : null };
+      const position = this.positions.find(
+        (pos) => pos.id === this.selectedDevice.positionId
+      );
+      this.selectedDevice = {
+        ...this.selectedDevice,
+        position: position ? position : null,
+      };
     }
     this.showModal = true;
   }
