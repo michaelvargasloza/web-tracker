@@ -1,11 +1,10 @@
-import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID, NgZone } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import * as mapboxgl from 'mapbox-gl';
 import { ConnectionService } from '../services/connection/connection.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
-import { Marker } from 'mapbox-gl';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MainModalComponent } from '../modal/main-modal/main-modal.component';
 
@@ -31,12 +30,14 @@ export class MainComponent implements OnInit {
   filteredDevices: any[] = [];
   searchQuery: string = '';
   showDeviceContent: boolean = true;
+  private refreshIntervalId: any;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
     private connectionService: ConnectionService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private ngZone: NgZone
   ) {}
 
   ngOnInit() {
@@ -51,14 +52,13 @@ export class MainComponent implements OnInit {
         attributionControl: false,
       });
 
-      if (this.authService.isAuthenticated()) {
-        const email = this.authService.getEmail()!;
-        const password = this.authService.getPassword()!;
-        this.loadDevices(email, password);
-        this.loadPositions(email, password);
-      } else {
-        this.router.navigate(['/login']);
-      }
+      this.getUserData();
+
+      this.ngZone.runOutsideAngular(() => {
+        this.refreshIntervalId = setInterval(() => {
+          this.ngZone.run(() => this.getUserData());
+        }, 30000);
+      });
     }
   }
 
@@ -68,6 +68,32 @@ export class MainComponent implements OnInit {
       const password = this.authService.getPassword()!;
       this.loadDevices(email, password);
       this.loadPositions(email, password);
+    } else {
+      this.router.navigate(['/login']);
+    }
+  }
+
+  getUserData() {
+    if (this.authService.isAuthenticated()) {
+      const email = this.authService.getEmail()!;
+      const password = this.authService.getPassword()!;
+      this.loadDevices(email, password);
+      this.loadPositions(email, password);
+
+      if (this.showModal && this.selectedDevice) {
+        const updatedDevice = this.devices.find(
+          (device) => device.id === this.selectedDevice.id
+        );
+        if (updatedDevice) {
+          const updatedPosition = this.positions.find(
+            (pos) => pos.id === updatedDevice.positionId
+          );
+          this.selectedDevice = {
+            ...updatedDevice,
+            position: updatedPosition ? updatedPosition : null,
+          };
+        }
+      }
     } else {
       this.router.navigate(['/login']);
     }
@@ -101,15 +127,9 @@ export class MainComponent implements OnInit {
   getData() {
     if (this.devices.length > 0 && this.positions.length > 0) {
       this.deviceData = this.devices.map((device) => {
-        const position = this.positions.find(
-          (pos) => pos.id === device.positionId
-        );
+        const position = this.positions.find((pos) => pos.id === device.positionId);
         if (position) {
-          this.addMarker(
-            position.longitude,
-            position.latitude,
-            position.protocol
-          );
+          this.addMarker(position.longitude, position.latitude, position.protocol, device);
         }
         return {
           ...device,
@@ -126,15 +146,14 @@ export class MainComponent implements OnInit {
     );
   }
 
-  addMarker(lng: number, lat: number, protocol: string) {
+  addMarker(lng: number, lat: number, protocol: string, device: any) {
     const el = document.createElement('div');
     el.className = 'custom-marker';
 
     if (protocol === 'osmand') {
       el.style.backgroundImage = 'url("assets/material_icons/smartphone.png")';
     } else {
-      el.style.backgroundImage =
-        'url("assets/material_icons/directions_car.png")';
+      el.style.backgroundImage = 'url("assets/material_icons/directions_car.png")';
     }
 
     el.style.backgroundPosition = 'center';
@@ -150,6 +169,11 @@ export class MainComponent implements OnInit {
     const marker = new mapboxgl.Marker(el)
       .setLngLat([lng, lat])
       .addTo(this.map!);
+
+    marker.getElement().addEventListener('click', () => {
+      this.openModal(device);
+    });
+
     this.markers.push(marker);
   }
 
@@ -166,7 +190,11 @@ export class MainComponent implements OnInit {
   }
 
   openModal(device: any) {
-    this.selectedDevice = device;
+    this.selectedDevice = this.devices.find((d) => d.id === device.id);
+    if (this.selectedDevice) {
+      const position = this.positions.find((pos) => pos.id === this.selectedDevice.positionId);
+      this.selectedDevice = { ...this.selectedDevice, position: position ? position : null };
+    }
     this.showModal = true;
   }
 
