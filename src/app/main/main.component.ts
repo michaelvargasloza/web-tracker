@@ -7,13 +7,28 @@ import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MainModalComponent } from '../modal/main-modal/main-modal.component';
+import { MatDatepickerInputEvent } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-main',
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.css'],
   standalone: true,
-  imports: [CommonModule, FormsModule, MainModalComponent],
+  imports: [CommonModule,
+    FormsModule,
+    MainModalComponent,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatInputModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatButtonModule,],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MainComponent implements OnInit {
@@ -30,9 +45,13 @@ export class MainComponent implements OnInit {
   filteredDevices: any[] = [];
   searchQuery: string = '';
   showDeviceContent: boolean = true;
+  showReportsContent: boolean = false;
   refreshIntervalId: any;
   highlightedDeviceId: number | null = null;
   selectedDeviceId: number | null = null;
+  selectedDeviceForReport: number | null = null;
+  dateFrom: Date | null = null;
+  dateTo: Date | null = null;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
@@ -255,6 +274,28 @@ export class MainComponent implements OnInit {
 
   toggleDeviceContent() {
     this.showDeviceContent = !this.showDeviceContent;
+    this.showReportsContent = false;
+  }
+
+  toggleReportsContent() {
+    this.showDeviceContent = false;
+    this.showReportsContent = !this.showReportsContent;
+  }
+
+  generateReport() {
+    console.log(this.selectedDeviceForReport);
+    console.log(this.dateFrom);
+    console.log(this.dateTo);
+    if (!this.selectedDeviceForReport || !this.dateFrom || !this.dateTo) {
+      alert('Por favor, completa todos los campos.');
+      return;
+    }
+
+    console.log('Generando reporte para:', {
+      device: this.selectedDeviceForReport,
+      from: this.dateFrom,
+      to: this.dateTo,
+    });
   }
 
   logout() {

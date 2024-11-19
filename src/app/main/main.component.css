@@ -33,16 +33,17 @@ body {
   height: 100%;
   left: 0;
   position: absolute;
-  transition: width 0.5s ease;
+  transition: width 0.5s ease, opacity 0.5s ease;
   user-select: none;
   width: 500px;
   z-index: 4;
+  opacity: 1;
+  overflow: hidden;
 }
 
 .device.collapsed {
-  bottom: 0;
-  height: 0%;
-  overflow: hidden;
+  width: 0;
+  opacity: 0;
 }
 
 #device-search {
@@ -102,6 +103,55 @@ ul {
   margin: 10px;
   padding: 10px;
   transition: color 0.3s;
+}
+
+.reports-menu {
+  background-color: #121212;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  transition: width 0.5s ease, opacity 0.5s ease;
+  user-select: none;
+  width: 500px;
+  z-index: 4;
+  opacity: 1;
+  overflow: hidden;
+}
+
+.reports-menu.collapsed {
+  width: 0;
+  opacity: 0;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.date-range {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.date-range mat-form-field {
+  flex: 1;
+}
+
+button[mat-raised-button] {
+  background-color: #1f92d0;
+  color: white;
+  font-weight: bold;
+  border-radius: 4px;
+  width: 100%;
+  margin-top: 5px;
+}
+
+button[mat-raised-button]:hover {
+  background-color: #1067ae;
 }
 
 .battery-icon {
