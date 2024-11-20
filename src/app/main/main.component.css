@@ -106,7 +106,7 @@ ul {
 }
 
 .reports-menu {
-  background-color: #121212;
+  background-color: #212121;
   bottom: 0;
   display: flex;
   flex-direction: column;
@@ -126,19 +126,15 @@ ul {
   opacity: 0;
 }
 
+.reports-params{
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  padding: 70px 20px;
+}
+
 .full-width {
   width: 100%;
-  margin-bottom: 16px;
-}
-
-.date-range {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.date-range mat-form-field {
-  flex: 1;
 }
 
 button[mat-raised-button] {

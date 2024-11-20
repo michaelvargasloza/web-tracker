@@ -7,7 +7,6 @@ import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MainModalComponent } from '../modal/main-modal/main-modal.component';
-import { MatDatepickerInputEvent } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
@@ -20,7 +19,8 @@ import { MatButtonModule } from '@angular/material/button';
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.css'],
   standalone: true,
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     FormsModule,
     MainModalComponent,
     MatFormFieldModule,
@@ -28,7 +28,8 @@ import { MatButtonModule } from '@angular/material/button';
     MatInputModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatButtonModule,],
+    MatButtonModule,
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MainComponent implements OnInit {
@@ -49,9 +50,10 @@ export class MainComponent implements OnInit {
   refreshIntervalId: any;
   highlightedDeviceId: number | null = null;
   selectedDeviceId: number | null = null;
-  selectedDeviceForReport: number | null = null;
-  dateFrom: Date | null = null;
-  dateTo: Date | null = null;
+  reportDeviceId: number | null = null;
+  reportDateFrom: Date | null = null;
+  reportDateTo: Date | null = null;
+  markerCoordinates: [number, number][] = [];
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
@@ -75,11 +77,47 @@ export class MainComponent implements OnInit {
 
       this.getUserData();
 
-      this.ngZone.runOutsideAngular(() => {
-        this.refreshIntervalId = setInterval(() => {
+      this.startTimer(); // Iniciar el temporizador solo si showDeviceContent es true
+    }
+  }
+
+  startTimer() {
+    if (this.refreshIntervalId || !this.showDeviceContent) return; // Evitar duplicar el temporizador
+    this.ngZone.runOutsideAngular(() => {
+      this.refreshIntervalId = setInterval(() => {
+        if (this.showDeviceContent) {
           this.ngZone.run(() => this.getUserData());
-        }, 30000);
-      });
+        }
+      }, 30000);
+    });
+  }
+
+  stopTimer() {
+    if (this.refreshIntervalId) {
+      clearInterval(this.refreshIntervalId);
+      this.refreshIntervalId = null;
+    }
+  }
+
+  toggleDeviceContent() {
+    this.showDeviceContent = !this.showDeviceContent;
+    this.showReportsContent = false;
+
+    if (this.showDeviceContent) {
+      this.startTimer(); // Reiniciar temporizador
+    } else {
+      this.stopTimer(); // Detener temporizador
+    }
+  }
+
+  toggleReportsContent() {
+    this.showDeviceContent = false;
+    this.showReportsContent = !this.showReportsContent;
+
+    if (this.showReportsContent) {
+      this.stopTimer(); // Detener temporizador al mostrar reportes
+    } else {
+      this.startTimer(); // Reiniciar temporizador si vuelve a dispositivos
     }
   }
 
@@ -222,6 +260,46 @@ export class MainComponent implements OnInit {
     this.markers.push(marker);
   }
 
+  addReportMarker(lng: number, lat: number, protocol: string, device: any) {
+    const el = document.createElement('div');
+    el.className = 'custom-marker';
+
+    el.style.backgroundImage = 'url("assets/material_icons/point.png")';
+    el.style.backgroundPosition = 'center';
+    el.style.borderRadius = '50%';
+    el.style.backgroundSize = 'contain';
+    el.style.padding = '3px';
+    el.style.backgroundOrigin = 'content-box';
+    el.style.backgroundRepeat = 'no-repeat';
+    el.style.width = '16px';
+    el.style.height = '16px';
+
+    if (this.highlightedDeviceId === device.id) {
+      el.style.backgroundColor = '#15559c';
+      el.style.zIndex = '2';
+    } else {
+      el.style.backgroundColor = '#1f92d0';
+    }
+
+    const marker = new mapboxgl.Marker(el)
+      .setLngLat([lng, lat])
+      .addTo(this.map!);
+
+    marker.getElement().addEventListener('click', () => {
+      this.highlightedDeviceId = device.id;
+      this.selectedDeviceId = device.id;
+
+      this.getData();
+
+      this.openModal(device);
+    });
+
+    // Guardar las coordenadas
+    this.markerCoordinates.push([lng, lat]);
+
+    this.markers.push(marker);
+  }
+
   zoomToDevice(longitude: number, latitude: number, deviceId: number) {
     this.selectedDeviceId = deviceId;
     this.highlightedDeviceId = deviceId;
@@ -272,29 +350,116 @@ export class MainComponent implements OnInit {
     return 'battery-red';
   }
 
-  toggleDeviceContent() {
-    this.showDeviceContent = !this.showDeviceContent;
-    this.showReportsContent = false;
-  }
-
-  toggleReportsContent() {
-    this.showDeviceContent = false;
-    this.showReportsContent = !this.showReportsContent;
-  }
-
   generateReport() {
-    console.log(this.selectedDeviceForReport);
-    console.log(this.dateFrom);
-    console.log(this.dateTo);
-    if (!this.selectedDeviceForReport || !this.dateFrom || !this.dateTo) {
+    if (!this.reportDeviceId || !this.reportDateFrom || !this.reportDateTo) {
       alert('Por favor, completa todos los campos.');
       return;
     }
 
-    console.log('Generando reporte para:', {
-      device: this.selectedDeviceForReport,
-      from: this.dateFrom,
-      to: this.dateTo,
+    const boliviaTimezoneOffset = -4 * 60;
+
+    const formatDateWithTimezone = (date: Date, time: string) => {
+      const adjustedDate = new Date(
+        date.getTime() + boliviaTimezoneOffset * 60 * 1000
+      );
+      const [year, month, day] = [
+        adjustedDate.getUTCFullYear(),
+        String(adjustedDate.getUTCMonth() + 1).padStart(2, '0'),
+        String(adjustedDate.getUTCDate()).padStart(2, '0'),
+      ];
+      return `${year}-${month}-${day}T${time}Z`;
+    };
+
+    const formattedDateFrom = formatDateWithTimezone(
+      this.reportDateFrom,
+      '00:00:00'
+    );
+    const formattedDateTo = formatDateWithTimezone(
+      this.reportDateTo,
+      '23:59:59'
+    );
+
+    const email = this.authService.getEmail();
+    const password = this.authService.getPassword();
+
+    if (email && password) {
+      this.connectionService
+        .getReportPositions(
+          email,
+          password,
+          this.reportDeviceId,
+          formattedDateFrom,
+          formattedDateTo
+        )
+        .subscribe(
+          (response: any[]) => {
+            this.clearMarkers();
+
+            response.forEach((position) => {
+              if (position.latitude && position.longitude) {
+                this.addReportMarker(
+                  position.longitude,
+                  position.latitude,
+                  position.protocol,
+                  {
+                    id: position.deviceId,
+                  }
+                );
+              }
+            });
+
+            // Añadir la línea después de agregar los marcadores
+            this.addRouteLine();
+
+            this.stopTimer();
+          },
+          (error) => {
+            console.error('Error al obtener posiciones del reporte:', error);
+            alert('Error al generar el reporte. Intenta nuevamente.');
+          }
+        );
+    } else {
+      alert('Error de autenticación. Por favor, inicia sesión nuevamente.');
+      this.router.navigate(['/login']);
+    }
+  }
+
+  addRouteLine() {
+    if (this.markerCoordinates.length < 2) {
+      return; // Necesitamos al menos dos puntos para una línea
+    }
+
+    // Verificar si ya existe una línea y eliminarla
+    if (this.map!.getLayer('route-line')) {
+      this.map!.removeLayer('route-line');
+      this.map!.removeSource('route-line');
+    }
+
+    // Añadir fuente y capa de línea
+    this.map!.addSource('route-line', {
+      type: 'geojson',
+      data: {
+        type: 'Feature',
+        geometry: {
+          type: 'LineString',
+          coordinates: this.markerCoordinates,
+        },
+        properties: {}, // Añadimos esta línea para cumplir con el tipo GeoJSON
+      },
+    });
+
+    this.map!.addLayer({
+      id: 'route-line',
+      type: 'line',
+      source: 'route-line',
+      layout: {
+        'line-join': 'round',
+        'line-cap': 'round',
+      },
+      paint: {
+        'line-color': '#FF0000', // Color de la línea
+        'line-width': 4, // Ancho de la línea
+      },
     });
   }
 

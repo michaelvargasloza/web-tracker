@@ -49,34 +49,36 @@
 </div>
 
 <div class="reports-menu" [ngClass]="{ collapsed: !showReportsContent }">
-  <div *ngIf="showReportsContent">
-    <mat-form-field appearance="fill" class="full-width">
-      <mat-label>Dispositivo</mat-label>
-      <mat-select [(value)]="selectedDeviceForReport">
-        <mat-option *ngFor="let device of filteredDevices" [value]="device.id">
-          {{ device.name }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+  <div class="reports-params">
+    <div *ngIf="showReportsContent">
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Dispositivo</mat-label>
+        <mat-select [(value)]="reportDeviceId">
+          <mat-option *ngFor="let device of filteredDevices" [value]="device.id">
+            {{ device.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
 
-    <mat-form-field class="full-width" appearance="fill">
-      <mat-label>Desde</mat-label>
-      <input matInput [matDatepicker]="startDatePicker" [(ngModel)]="dateFrom" />
-      <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #startDatePicker></mat-datepicker>
-    </mat-form-field>
+      <mat-form-field class="full-width" appearance="fill">
+        <mat-label>Desde</mat-label>
+        <input matInput [matDatepicker]="startDatePicker" [(ngModel)]="reportDateFrom" />
+        <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #startDatePicker></mat-datepicker>
+      </mat-form-field>
 
-    <mat-form-field class="full-width" appearance="fill">
-      <mat-label>Hasta</mat-label>
-      <input matInput [matDatepicker]="endDatePicker" [(ngModel)]="dateTo" />
-      <mat-datepicker-toggle matSuffix [for]="endDatePicker"></mat-datepicker-toggle>
-      <mat-datepicker #endDatePicker></mat-datepicker>
-    </mat-form-field>
+      <mat-form-field class="full-width" appearance="fill">
+        <mat-label>Hasta</mat-label>
+        <input matInput [matDatepicker]="endDatePicker" [(ngModel)]="reportDateTo" />
+        <mat-datepicker-toggle matSuffix [for]="endDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #endDatePicker></mat-datepicker>
+      </mat-form-field>
 
-    <button mat-raised-button class="button" (click)="generateReport()">
-      Generar
-    </button>
-  </div>
+      <button mat-raised-button class="button" (click)="generateReport()">
+        Generar
+      </button>
+    </div>
+</div>
 </div>
 
 <div class="device-menu">
