@@ -77,12 +77,12 @@ export class MainComponent implements OnInit {
 
       this.getUserData();
 
-      this.startTimer(); // Iniciar el temporizador solo si showDeviceContent es true
+      this.startTimer();
     }
   }
 
   startTimer() {
-    if (this.refreshIntervalId || !this.showDeviceContent) return; // Evitar duplicar el temporizador
+    if (this.refreshIntervalId || !this.showDeviceContent) return;
     this.ngZone.runOutsideAngular(() => {
       this.refreshIntervalId = setInterval(() => {
         if (this.showDeviceContent) {
@@ -104,9 +104,18 @@ export class MainComponent implements OnInit {
     this.showReportsContent = false;
 
     if (this.showDeviceContent) {
-      this.startTimer(); // Reiniciar temporizador
+      const email = this.authService.getEmail()!;
+      const password = this.authService.getPassword()!;
+
+      this.map!.removeLayer('route-line');
+      this.map!.removeSource('route-line')
+
+      this.loadDevices(email, password);
+      this.loadPositions(email, password);
+
+      this.startTimer();
     } else {
-      this.stopTimer(); // Detener temporizador
+      this.stopTimer();
     }
   }
 
@@ -115,9 +124,9 @@ export class MainComponent implements OnInit {
     this.showReportsContent = !this.showReportsContent;
 
     if (this.showReportsContent) {
-      this.stopTimer(); // Detener temporizador al mostrar reportes
+      this.stopTimer();
     } else {
-      this.startTimer(); // Reiniciar temporizador si vuelve a dispositivos
+      this.startTimer();
     }
   }
 
