@@ -108,7 +108,7 @@ export class MainComponent implements OnInit {
       const password = this.authService.getPassword()!;
 
       this.map!.removeLayer('route-line');
-      this.map!.removeSource('route-line')
+      this.map!.removeSource('route-line');
 
       this.loadDevices(email, password);
       this.loadPositions(email, password);
@@ -218,8 +218,19 @@ export class MainComponent implements OnInit {
   }
 
   clearMarkers() {
-    this.markers.forEach((marker) => marker.remove());
+    this.markers.forEach((marker) => {
+      marker.remove();
+    });
     this.markers = [];
+    this.markerCoordinates = [];
+
+    if (this.map!.getLayer('route-line')) {
+      this.map!.removeLayer('route-line');
+    }
+
+    if (this.map!.getSource('route-line')) {
+      this.map!.removeSource('route-line');
+    }
   }
 
   filterDevices() {
@@ -295,6 +306,8 @@ export class MainComponent implements OnInit {
       .addTo(this.map!);
 
     marker.getElement().addEventListener('click', () => {
+      console.log(lng);
+      console.log(lat);
       this.highlightedDeviceId = device.id;
       this.selectedDeviceId = device.id;
 
@@ -303,7 +316,6 @@ export class MainComponent implements OnInit {
       this.openModal(device);
     });
 
-    // Guardar las coordenadas
     this.markerCoordinates.push([lng, lat]);
 
     this.markers.push(marker);
@@ -365,28 +377,23 @@ export class MainComponent implements OnInit {
       return;
     }
 
-    const boliviaTimezoneOffset = -4 * 60;
+    const localTimezoneOffset = new Date().getTimezoneOffset() * 60 * 1000;
 
-    const formatDateWithTimezone = (date: Date, time: string) => {
-      const adjustedDate = new Date(
-        date.getTime() + boliviaTimezoneOffset * 60 * 1000
-      );
-      const [year, month, day] = [
-        adjustedDate.getUTCFullYear(),
-        String(adjustedDate.getUTCMonth() + 1).padStart(2, '0'),
-        String(adjustedDate.getUTCDate()).padStart(2, '0'),
-      ];
-      return `${year}-${month}-${day}T${time}Z`;
+    const adjustToLocalTimezone = (
+      date: Date,
+      hour: number,
+      minute: number,
+      second: number
+    ): string => {
+      const adjustedDate = new Date(date.getTime());
+      adjustedDate.setUTCHours(hour, minute, second);
+      return new Date(
+        adjustedDate.getTime() + localTimezoneOffset
+      ).toISOString();
     };
 
-    const formattedDateFrom = formatDateWithTimezone(
-      this.reportDateFrom,
-      '00:00:00'
-    );
-    const formattedDateTo = formatDateWithTimezone(
-      this.reportDateTo,
-      '23:59:59'
-    );
+    const ISODateFrom = adjustToLocalTimezone(this.reportDateFrom, 0, 0, 0);
+    const ISODateTo = adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
 
     const email = this.authService.getEmail();
     const password = this.authService.getPassword();
@@ -397,13 +404,12 @@ export class MainComponent implements OnInit {
           email,
           password,
           this.reportDeviceId,
-          formattedDateFrom,
-          formattedDateTo
+          ISODateFrom,
+          ISODateTo
         )
         .subscribe(
           (response: any[]) => {
             this.clearMarkers();
-
             response.forEach((position) => {
               if (position.latitude && position.longitude) {
                 this.addReportMarker(
@@ -416,10 +422,7 @@ export class MainComponent implements OnInit {
                 );
               }
             });
-
-            // Añadir la línea después de agregar los marcadores
             this.addRouteLine();
-
             this.stopTimer();
           },
           (error) => {
@@ -435,16 +438,21 @@ export class MainComponent implements OnInit {
 
   addRouteLine() {
     if (this.markerCoordinates.length < 2) {
-      return; // Necesitamos al menos dos puntos para una línea
+      if (this.map!.getLayer('route-line')) {
+        this.map!.removeLayer('route-line');
+        this.map!.removeSource('route-line');
+      }
+      return;
     }
 
-    // Verificar si ya existe una línea y eliminarla
     if (this.map!.getLayer('route-line')) {
       this.map!.removeLayer('route-line');
+    }
+
+    if (this.map!.getSource('route-line')) {
       this.map!.removeSource('route-line');
     }
 
-    // Añadir fuente y capa de línea
     this.map!.addSource('route-line', {
       type: 'geojson',
       data: {
@@ -453,7 +461,7 @@ export class MainComponent implements OnInit {
           type: 'LineString',
           coordinates: this.markerCoordinates,
         },
-        properties: {}, // Añadimos esta línea para cumplir con el tipo GeoJSON
+        properties: {},
       },
     });
 
@@ -466,8 +474,8 @@ export class MainComponent implements OnInit {
         'line-cap': 'round',
       },
       paint: {
-        'line-color': '#FF0000', // Color de la línea
-        'line-width': 4, // Ancho de la línea
+        'line-color': '#1f92d0',
+        'line-width': 4,
       },
     });
   }
