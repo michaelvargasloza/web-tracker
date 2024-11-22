@@ -130,3 +130,11 @@
   [device]="selectedDevice"
   (close)="closeModal()"
 ></app-main-modal>
+
+<app-report-modal
+  *ngIf="showReportModal"
+  [ReportLongitude]="ReportLongitude"
+  [ReportLatitude]="ReportLatitude"
+  [ReportDeviceTime]="ReportDeviceTime"
+  (close)="closeReportModal()"
+></app-report-modal>

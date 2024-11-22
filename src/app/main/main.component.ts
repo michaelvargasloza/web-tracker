@@ -7,6 +7,7 @@ import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MainModalComponent } from '../modal/main-modal/main-modal.component';
+import { ReportModalComponent } from '../modal/report-modal/report-modal.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
@@ -23,6 +24,7 @@ import { MatButtonModule } from '@angular/material/button';
     CommonModule,
     FormsModule,
     MainModalComponent,
+    ReportModalComponent,
     MatFormFieldModule,
     MatSelectModule,
     MatInputModule,
@@ -42,7 +44,11 @@ export class MainComponent implements OnInit {
   deviceData: any[] = [];
   markers: mapboxgl.Marker[] = [];
   showModal = false;
+  showReportModal = false;
   selectedDevice: any;
+  ReportLatitude: any;
+  ReportLongitude: any;
+  ReportDeviceTime: any;
   filteredDevices: any[] = [];
   searchQuery: string = '';
   showDeviceContent: boolean = true;
@@ -280,7 +286,7 @@ export class MainComponent implements OnInit {
     this.markers.push(marker);
   }
 
-  addReportMarker(lng: number, lat: number, protocol: string, device: any) {
+  addReportMarker(longitude: number, latitude: number, deviceTime: string) {
     const el = document.createElement('div');
     el.className = 'custom-marker';
 
@@ -293,30 +299,18 @@ export class MainComponent implements OnInit {
     el.style.backgroundRepeat = 'no-repeat';
     el.style.width = '16px';
     el.style.height = '16px';
-
-    if (this.highlightedDeviceId === device.id) {
-      el.style.backgroundColor = '#15559c';
-      el.style.zIndex = '2';
-    } else {
-      el.style.backgroundColor = '#1f92d0';
-    }
+    el.style.backgroundColor = '#1f92d0';
+    el.style.zIndex = '2';
 
     const marker = new mapboxgl.Marker(el)
-      .setLngLat([lng, lat])
+      .setLngLat([longitude, latitude])
       .addTo(this.map!);
 
     marker.getElement().addEventListener('click', () => {
-      console.log(lng);
-      console.log(lat);
-      this.highlightedDeviceId = device.id;
-      this.selectedDeviceId = device.id;
-
-      this.getData();
-
-      this.openModal(device);
+      this.openReportModal(longitude, latitude, deviceTime);
     });
 
-    this.markerCoordinates.push([lng, lat]);
+    this.markerCoordinates.push([longitude, latitude]);
 
     this.markers.push(marker);
   }
@@ -354,6 +348,17 @@ export class MainComponent implements OnInit {
 
   closeModal() {
     this.showModal = false;
+  }
+
+  openReportModal(longitude: number, latitude: number, deviceTime: string) {
+    this.ReportLongitude = longitude;
+    this.ReportLatitude = latitude;
+    this.ReportDeviceTime = deviceTime;
+    this.showReportModal = true;
+  }
+
+  closeReportModal() {
+    this.showReportModal = false;
   }
 
   onMapStyleChange(event: Event) {
@@ -415,10 +420,7 @@ export class MainComponent implements OnInit {
                 this.addReportMarker(
                   position.longitude,
                   position.latitude,
-                  position.protocol,
-                  {
-                    id: position.deviceId,
-                  }
+                  position.deviceTime
                 );
               }
             });
