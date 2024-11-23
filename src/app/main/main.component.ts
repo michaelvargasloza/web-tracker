@@ -257,11 +257,11 @@ export class MainComponent implements OnInit {
     el.style.backgroundPosition = 'center';
     el.style.borderRadius = '50%';
     el.style.backgroundSize = 'contain';
-    el.style.padding = '7px';
+    el.style.padding = '5px';
     el.style.backgroundOrigin = 'content-box';
     el.style.backgroundRepeat = 'no-repeat';
-    el.style.width = '28px';
-    el.style.height = '28px';
+    el.style.width = '24px';
+    el.style.height = '24px';
 
     if (this.highlightedDeviceId === device.id) {
       el.style.backgroundColor = '#15559c';

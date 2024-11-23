@@ -1,8 +1,16 @@
 <div class="modal-content">
   <mat-list>
-    <mat-list-item style="text-align: center"
-      ><span>{{ device?.name }}</span></mat-list-item
-    >
+    <mat-list-item>
+      <span>{{ device?.name }}</span>
+      <button
+        mat-icon-button
+        class="close-button"
+        (click)="closeModal()"
+        aria-label="Cerrar"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-list-item>
     <mat-list-item>
       <mat-icon class="device-icon">schedule</mat-icon>
       <span>{{ getAdjustedTime(device?.position?.deviceTime) }}</span>
@@ -16,5 +24,4 @@
       <span>{{ location }}</span>
     </mat-list-item>
   </mat-list>
-  <button mat-raised-button (click)="closeModal()">Cerrar</button>
 </div>
