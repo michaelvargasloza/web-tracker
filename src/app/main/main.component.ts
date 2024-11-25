@@ -53,6 +53,7 @@ export class MainComponent implements OnInit {
   searchQuery: string = '';
   showDeviceContent: boolean = true;
   showReportsContent: boolean = false;
+  showPrintReportsContent: boolean = false;
   refreshIntervalId: any;
   highlightedDeviceId: number | null = null;
   selectedDeviceId: number | null = null;
@@ -88,6 +89,8 @@ export class MainComponent implements OnInit {
   }
 
   startTimer() {
+    this.clearMarkers();
+
     if (this.refreshIntervalId || !this.showDeviceContent) return;
     this.ngZone.runOutsideAngular(() => {
       this.refreshIntervalId = setInterval(() => {
@@ -426,6 +429,7 @@ export class MainComponent implements OnInit {
             });
             this.addRouteLine();
             this.stopTimer();
+            this.showPrintReportsContent = true;
           },
           (error) => {
             console.error('Error al obtener posiciones del reporte:', error);

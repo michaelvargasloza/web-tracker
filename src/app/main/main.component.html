@@ -96,6 +96,23 @@
       </button>
     </div>
   </div>
+  <div
+    class="reports-print"
+    [ngClass]="{ collapsed: !showPrintReportsContent }"
+  >
+    <div class="print-button excel-button" title="Excel">
+      <i class="material-icons">table_chart</i>
+      <span> Excel</span>
+    </div>
+    <div class="print-button pdf-button" title="PDF">
+      <i class="material-icons">picture_as_pdf</i>
+      <span> PDF</span>
+    </div>
+    <div class="print-button kml-button" title="KML">
+      <i class="material-icons">map</i>
+      <span> KML</span>
+    </div>
+  </div>
 </div>
 
 <div class="device-menu">

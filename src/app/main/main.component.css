@@ -150,6 +150,64 @@ button[mat-raised-button]:hover {
   background-color: #1067ae;
 }
 
+.reports-print {
+  display: flex; /* Asegura la disposición horizontal */
+  justify-content: space-evenly; /* Espacio igual entre botones */
+  align-items: center;
+  position: absolute;
+  bottom: 80px;
+  width: 100%;
+  padding: 10px 0;
+  transition: opacity 0.3s ease, width 0.3s ease;
+}
+
+.reports-print.collapsed {
+  width: 0;
+  opacity: 0;
+}
+
+.print-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  cursor: pointer;
+  padding: 12px 36px;
+  border-radius: 8px;
+  text-align: center;
+  background-color: #f4f4f4;
+  transition: transform 0.2s ease, background-color 0.3s ease;
+}
+
+.print-button:hover {
+  transform: scale(1.05);
+  background-color: #1f92d0;
+}
+
+.print-button i {
+  font-size: 24px;
+  color: #ffffff;
+  margin-right: 5px;
+}
+
+.print-button span {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.excel-button {
+  background-color: #1d6f42;
+}
+
+.pdf-button {
+  background-color: #b71c1c;
+}
+
+.kml-button {
+  background-color: #1f92d0;
+}
+
 .battery-icon {
   font-size: 20px;
   margin: 10px;
