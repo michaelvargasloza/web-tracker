@@ -16,6 +16,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 @Component({
   selector: 'app-main',
@@ -488,6 +490,134 @@ export class MainComponent implements OnInit {
         'line-width': 4,
       },
     });
+  }
+
+  exportToPDF(): void {
+    try {
+      if (!this.reportDeviceId || !this.reportDateFrom || !this.reportDateTo) {
+        alert('Por favor, completa todos los campos.');
+        return;
+      }
+
+      const localTimezoneOffset = new Date().getTimezoneOffset() * 60 * 1000;
+
+      const adjustToLocalTimezone = (
+        date: Date,
+        hour: number,
+        minute: number,
+        second: number
+      ): string => {
+        const adjustedDate = new Date(date.getTime());
+        adjustedDate.setUTCHours(hour, minute, second);
+        return new Date(adjustedDate.getTime() + localTimezoneOffset).toISOString();
+      };
+
+      const ISODateFrom = adjustToLocalTimezone(this.reportDateFrom, 0, 0, 0);
+      const ISODateTo = adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
+
+      const email = this.authService.getEmail();
+      const password = this.authService.getPassword();
+
+      const doc = new jsPDF('l'); // 'l' para modo paisaje
+      const plate = 'Placa';
+      const pageWidth = doc.internal.pageSize.width;
+      const margin = 14;
+
+      const imageUrl = './assets/codelab_isologo.png';
+      const image = new Image();
+      image.src = imageUrl;
+
+      image.onload = async () => {
+        // Imagen
+        doc.addImage(image, 'PNG', margin, 10, 24, 12);
+
+        // Generación del reporte
+        const now = new Date();
+        const boliviaOffset = -4 * 60 * 60 * 1000; // UTC -4
+        const localDate = new Date(now.getTime() + boliviaOffset);
+        const formattedDate = localDate.toISOString().slice(0, 19).replace('T', ' ');
+
+        doc.setFontSize(10);
+        doc.text(`Generado: ${formattedDate}`, 230, 12);
+
+        // Título del reporte
+        doc.setFontSize(18);
+        doc.text('Recorrido GPS', 120, 28);
+
+        // Parámetros del reporte
+        doc.setFontSize(12);
+        doc.setFillColor(0, 93, 100);
+        doc.rect(margin, 40, pageWidth - margin - margin, 10, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.text('Parámetros', margin + 116, 46);
+
+        doc.setFontSize(10);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Placa: ${plate}`, margin + 5, 60);
+        doc.text(`Desde: ${ISODateFrom}`, margin + 5, 65);
+        doc.text(`Hasta: ${ISODateTo}`, margin + 5, 70);
+
+        if (!email || !password) {
+          alert('Error de autenticación. Por favor, inicia sesión nuevamente.');
+          this.router.navigate(['/login']);
+          return;
+        }
+
+        if (this.reportDeviceId === null) {
+          alert('Debes seleccionar un dispositivo para generar el reporte.');
+          return;
+        }
+
+        try {
+          const response: any[] = await this.connectionService
+            .getReportPositions(email, password, this.reportDeviceId, ISODateFrom, ISODateTo)
+            .toPromise();
+
+          const tableBody = await Promise.all(
+            response.map(async (position) => {
+              const location = await this.getLocationHTML(
+                position.latitude || 'N/A',
+                position.longitude || 'N/A'
+              ).toPromise().catch(() => 'Error al obtener la ubicación');
+
+              return [
+                position.latitude || 'N/A',
+                position.longitude || 'N/A',
+                position.speed || 'N/A',
+                location
+              ];
+            })
+          );
+
+          autoTable(doc, {
+            head: [['Latitud', 'Longitud', 'Velocidad', 'Ubicación']],
+            body: tableBody,
+            startY: 80,
+            headStyles: {
+              fontSize: 7,
+              halign: 'center',
+              fillColor: [0, 93, 100],
+              textColor: [255, 255, 255]
+            },
+            bodyStyles: { fontSize: 7 },
+            theme: 'striped',
+            didDrawPage: (data) => {
+              const text = `Página ${data.pageNumber}`;
+              const textWidth = doc.getTextWidth(text);
+              doc.setFontSize(8);
+              doc.text(text, (pageWidth - textWidth) / 2, doc.internal.pageSize.height - 10);
+            }
+          });
+
+          doc.save(`rpt_recorridoGPS_${plate}_${formattedDate}.pdf`);
+        } catch (error) {
+          console.error('Error al obtener posiciones del reporte:', error);
+          alert('Error al generar el reporte. Intenta nuevamente.');
+        }
+      };
+    } catch (error) {
+      console.error('Ocurrió un error:', error);
+    }
   }
 
   exportToKml(): void {
