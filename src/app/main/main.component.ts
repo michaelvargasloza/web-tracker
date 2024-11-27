@@ -3,7 +3,9 @@ import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import * as mapboxgl from 'mapbox-gl';
 import { ConnectionService } from '../services/connection/connection.service';
+import { LocationService } from '../services/location/location.service';
 import { AuthService } from '../auth/auth.service';
+import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MainModalComponent } from '../modal/main-modal/main-modal.component';
@@ -61,10 +63,12 @@ export class MainComponent implements OnInit {
   reportDateFrom: Date | null = null;
   reportDateTo: Date | null = null;
   markerCoordinates: [number, number][] = [];
+  location: string | undefined;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
     private connectionService: ConnectionService,
+    private locationService: LocationService,
     private authService: AuthService,
     private router: Router,
     private ngZone: NgZone
@@ -484,6 +488,162 @@ export class MainComponent implements OnInit {
         'line-width': 4,
       },
     });
+  }
+
+  exportToKml(): void {
+    if (!this.reportDeviceId || !this.reportDateFrom || !this.reportDateTo) {
+      alert('Por favor, completa todos los campos.');
+      return;
+    }
+
+    const localTimezoneOffset = new Date().getTimezoneOffset() * 60 * 1000;
+
+    const adjustToLocalTimezone = (
+      date: Date,
+      hour: number,
+      minute: number,
+      second: number
+    ): string => {
+      const adjustedDate = new Date(date.getTime());
+      adjustedDate.setUTCHours(hour, minute, second);
+      return new Date(
+        adjustedDate.getTime() + localTimezoneOffset
+      ).toISOString();
+    };
+
+    const ISODateFrom = adjustToLocalTimezone(this.reportDateFrom, 0, 0, 0);
+    const ISODateTo = adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
+
+    const email = this.authService.getEmail();
+    const password = this.authService.getPassword();
+
+    if (email && password) {
+      this.connectionService
+        .getReportPositions(
+          email,
+          password,
+          this.reportDeviceId,
+          ISODateFrom,
+          ISODateTo
+        )
+        .subscribe(
+          async (response: any[]) => {
+            const kmlHeader = `<?xml version="1.0" encoding="UTF-8"?>
+              <kml xmlns="http://www.opengis.net/kml/2.2">
+              <Document>
+                <name>Recorrido GPS</name>
+                <description>Total Radio Systems Ltda.</description>
+                <Style id="pointIcon">
+                  <IconStyle>
+                    <Icon>
+                      <href>https://maps.google.com/mapfiles/kml/pal3/icon57.png</href>
+                    </Icon>
+                  </IconStyle>
+                </Style>
+                <Style id="lineStyle">
+                  <LineStyle>
+                    <color>FFFD8B08</color>
+                    <width>3</width>
+                  </LineStyle>
+                </Style>
+              `;
+
+            const kmlFooter = `
+              </Document>
+              </kml>`;
+
+            let kmlContent = '';
+            kmlContent += `<Folder><name></name>`;
+
+            let coordinates = '';
+
+            const placemarks = await Promise.all(
+              response.map(async (position) => {
+                if (position.latitude && position.longitude) {
+                  coordinates += `${position.longitude},${position.latitude},0 `;
+
+                  const location = await this.getLocationHTML(
+                    position.latitude,
+                    position.longitude
+                  )
+                    .toPromise()
+                    .catch(() => 'Error al obtener la ubicación');
+
+                  return `
+                    <Placemark>
+                      <name>${this.getAdjustedTime(position.deviceTime)}</name>
+                      <description><![CDATA[
+                        <p>Latitud: ${position.latitude}</p>
+                        <p>Longitud: ${position.longitude}</p>
+                        <p>Ubicación: ${location}</p>
+                      ]]></description>
+                      <styleUrl>#pointIcon</styleUrl>
+                      <Point>
+                        <coordinates>${position.longitude},${
+                    position.latitude
+                  },0</coordinates>
+                      </Point>
+                    </Placemark>
+                  `;
+                }
+                return '';
+              })
+            );
+
+            kmlContent += placemarks.join('');
+
+            kmlContent += `
+              <Placemark>
+                <name>Ruta</name>
+                <styleUrl>#lineStyle</styleUrl>
+                <LineString>
+                  <coordinates>${coordinates.trim()}</coordinates>
+                </LineString>
+              </Placemark>
+            `;
+
+            kmlContent += `</Folder>`;
+
+            const kml = kmlHeader + kmlContent + kmlFooter;
+
+            const blob = new Blob([kml], {
+              type: 'application/vnd.google-earth.kml+xml',
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rpt_recorridoGPS.kml`;
+            a.click();
+            URL.revokeObjectURL(url);
+          },
+          (error) => {
+            console.error('Error al obtener posiciones del reporte:', error);
+            alert('Error al generar el reporte. Intenta nuevamente.');
+          }
+        );
+    } else {
+      alert('Error de autenticación. Por favor, inicia sesión nuevamente.');
+      this.router.navigate(['/login']);
+    }
+  }
+
+  getAdjustedTime(deviceTime: string): string {
+    if (!deviceTime) return '';
+
+    const date = new Date(deviceTime);
+    return date.toLocaleString('es-BO', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+  }
+
+  getLocationHTML(latitude: string, longitude: string): Observable<string> {
+    return this.locationService.getLocation(latitude, longitude);
   }
 
   logout() {
