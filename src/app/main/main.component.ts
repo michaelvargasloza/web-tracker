@@ -18,6 +18,8 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import * as ExcelJS from 'exceljs';
+import * as FileSaver from 'file-saver';
 
 @Component({
   selector: 'app-main',
@@ -492,137 +494,182 @@ export class MainComponent implements OnInit {
     });
   }
 
-  /*async exportToExcel(): Promise<void> {
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Recorrido GPS');
+  exportToExcel(): void {
+    if (!this.reportDeviceId || !this.reportDateFrom || !this.reportDateTo) {
+      alert('Por favor, completa todos los campos.');
+      return;
+    }
 
-    try {
-      const response = await fetch('./assets/images/trs_logo_imagotipo.png');
-        if (!response.ok) {
-            throw new Error('Error al cargar la imagen');
-        }
-        const buffer = await response.arrayBuffer();
+    const localTimezoneOffset = new Date().getTimezoneOffset() * 60 * 1000;
+
+    const adjustToLocalTimezone = (
+      date: Date,
+      hour: number,
+      minute: number,
+      second: number
+    ): string => {
+      const adjustedDate = new Date(date.getTime());
+      adjustedDate.setUTCHours(hour, minute, second);
+      return new Date(
+        adjustedDate.getTime() + localTimezoneOffset
+      ).toISOString();
+    };
+
+    const ISODateFrom = adjustToLocalTimezone(this.reportDateFrom, 0, 0, 0);
+    const ISODateTo = adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
+
+    const email = this.authService.getEmail();
+    const password = this.authService.getPassword();
+
+    if (email && password) {
+      this.connectionService
+        .getReportPositions(
+          email,
+          password,
+          this.reportDeviceId,
+          ISODateFrom,
+          ISODateTo
+        )
+        .subscribe(async (response: any[]) => {
+          const workbook = new ExcelJS.Workbook();
+          const worksheet = workbook.addWorksheet('Recorrido GPS');
+
+          const img = await fetch('./assets/codelab_isologo.png');
+
+          const buffer = await img.arrayBuffer();
         const imageId = workbook.addImage({
             buffer: buffer,
             extension: 'png'
         });
 
         worksheet.addImage(imageId, 'A1:A2');
-    } catch (error) {
-        console.error('Error al agregar la imagen:', error);
-    }
 
-    const now = new Date();
-    const boliviaOffset = -4;
-    const localDate = new Date(now.getTime() + boliviaOffset * 60 * 60 * 1000);
-    const formattedDate = localDate.toISOString().slice(0, 19).replace('T', ' ');
+          const now = new Date();
+          const boliviaOffset = -4;
+          const localDate = new Date(
+            now.getTime() + boliviaOffset * 60 * 60 * 1000
+          );
+          const formattedDate = localDate
+            .toISOString()
+            .slice(0, 19)
+            .replace('T', ' ');
 
-    worksheet.mergeCells('F1:G1');
-    worksheet.getCell('F1').value = `Generado: ${formattedDate}`;
-    worksheet.getCell('F1').alignment = { vertical: 'middle', horizontal: 'right' };
-    worksheet.getCell('F1').font = { bold: true };
+          worksheet.mergeCells('F1:G1');
+          worksheet.getCell('F1').value = `Generado: ${formattedDate}`;
+          worksheet.getCell('F1').alignment = {
+            vertical: 'middle',
+            horizontal: 'right',
+          };
+          worksheet.getCell('F1').font = { bold: true };
 
-    worksheet.mergeCells('A3:G3');
-    worksheet.getCell('A3').value = 'Recorrido GPS';
-    worksheet.getCell('A3').alignment = { vertical: 'middle', horizontal: 'center' };
-    worksheet.getCell('A3').font = { bold: true, size: 16 };
-
-    worksheet.mergeCells('A5:G5');
-    const paramCell = worksheet.getCell('A5');
-    paramCell.value = 'Parámetros';
-    paramCell.alignment = { vertical: 'middle', horizontal: 'center' };
-    paramCell.font = { bold: true };
-    paramCell.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: '005D64' }
-    };
-    paramCell.font = {
-        color: { argb: 'FFFFFF' },
-        bold: true
-    };
-
-    const plate = this.placa;
-
-    worksheet.getCell('A6').value = 'Placa:';
-    worksheet.getCell('A6').font = { bold: true };
-    worksheet.getCell('B6').value = plate;
-
-    worksheet.getCell('C6').value = 'Desde:';
-    worksheet.getCell('C6').font = { bold: true };
-    worksheet.getCell('D6').value = this.indDayToDate(this.ind_day_start);
-
-    worksheet.getCell('E6').value = 'Hasta:';
-    worksheet.getCell('E6').font = { bold: true };
-    worksheet.mergeCells('F6:G6');
-    worksheet.getCell('F6').value = this.indDayToDate(this.ind_day_end);
-
-    const headers = ['Latitud', 'Longitud', 'Velocidad', 'Ubicación', 'Link', 'Satélites', 'Fecha'];
-    headers.forEach((header, index) => {
-        const cell = worksheet.getCell(8, index + 1);
-        cell.value = header;
-        cell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: '005D64' }
-        };
-        cell.font = {
-            color: { argb: 'FFFFFF' },
-            bold: true
-        };
-        cell.alignment = {
+          worksheet.mergeCells('A3:G3');
+          worksheet.getCell('A3').value = 'Recorrido GPS';
+          worksheet.getCell('A3').alignment = {
             vertical: 'middle',
             horizontal: 'center',
-            wrapText: true
-        };
-    });
+          };
+          worksheet.getCell('A3').font = { bold: true, size: 16 };
 
-    const locationObservables = this.dataSource.data.map(item => forkJoin({
-      pLocation: this.getLocation(item.p_latitude, item.p_longitude),
-    }).pipe(
-      map(locations => ({ ...locations, item }))
-    ));
+          worksheet.mergeCells('A5:G5');
+          const paramCell = worksheet.getCell('A5');
+          paramCell.value = 'Parámetros';
+          paramCell.alignment = { vertical: 'middle', horizontal: 'center' };
+          paramCell.font = { bold: true };
+          paramCell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: '005D64' },
+          };
+          paramCell.font = {
+            color: { argb: 'FFFFFF' },
+            bold: true,
+          };
 
-    forkJoin(locationObservables).subscribe(results => {
-      results.forEach(({ pLocation, item }) => {
-        const dataRow = [
-          item['p_latitude'],
-          item['p_longitude'],
-          item['p_speed'] + " km/h",
-          pLocation,
-          null,
-          item['p_satellites'],
-          this.formatDate(item['p_date_satellite'], 'dd-MM-yyyy hh:mm:ss')
-        ];
+          const plate = 'Placa';
 
-        const row = worksheet.addRow(dataRow);
-        row.eachCell((cell) => {
-          cell.alignment = { vertical: 'middle', horizontal: 'left' };
+          worksheet.getCell('A6').value = 'Placa:';
+          worksheet.getCell('A6').font = { bold: true };
+          worksheet.getCell('B6').value = plate;
+
+          worksheet.getCell('C6').value = 'Desde:';
+          worksheet.getCell('C6').font = { bold: true };
+          worksheet.getCell('D6').value = ISODateFrom;
+
+          worksheet.getCell('E6').value = 'Hasta:';
+          worksheet.getCell('E6').font = { bold: true };
+          worksheet.mergeCells('F6:G6');
+          worksheet.getCell('F6').value = ISODateTo;
+
+          const headers = [
+            'Latitud',
+            'Longitud',
+            'Velocidad',
+            'Ubicación',
+            'Link',
+            'Satélites',
+            'Fecha',
+          ];
+          headers.forEach((header, index) => {
+            const cell = worksheet.getCell(8, index + 1);
+            cell.value = header;
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: '005D64' },
+            };
+            cell.font = {
+              color: { argb: 'FFFFFF' },
+              bold: true,
+            };
+            cell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+          });
+
+          for (const position of response) {
+            const latitude = position.latitude || '0';
+            const longitude = position.longitude || '0';
+            const speed = `${position.speed || '0'} km/h`;
+
+            const location = await this.getLocationHTML(
+              position.latitude || '0',
+              position.longitude || '0'
+            )
+              .toPromise()
+              .catch(() => 'Error al obtener la ubicación');
+
+            const rowData = [latitude, longitude, speed, location];
+            const row = worksheet.addRow(rowData);
+
+            row.eachCell((cell) => {
+              cell.alignment = { vertical: 'middle', horizontal: 'left' };
+            });
+          }
+
+          worksheet.columns = [
+            { key: 'Latitud', width: 14 },
+            { key: 'Longitud', width: 14 },
+            { key: 'Velocidad', width: 16 },
+            { key: 'Ubicación', width: 16 },
+            { key: 'Link', width: 10 },
+            { key: 'Satélites', width: 10 },
+            { key: 'Fecha', width: 20 },
+          ];
+
+          workbook.xlsx.writeBuffer().then((buffer) => {
+            FileSaver.saveAs(
+              new Blob([buffer], { type: 'application/octet-stream' }),
+              'rpt_recorridoGPS_' + plate + '_' + formattedDate + '.xlsx'
+            );
+          });
         });
-
-        const hyperlinkFormula = `HYPERLINK("https://www.google.com.bo/maps/dir/${item['p_latitude']},${item['p_longitude']}/${item['p_latitude']},${item['p_longitude']}/@${item['p_latitude']},${item['p_longitude']},18z?hl=es", "Ver")`;
-        row.getCell(5).value = { formula: hyperlinkFormula };
-        row.getCell(5).font = {
-          color: { argb: '005D64' },
-          bold: true
-        };
-      });
-    });
-
-    worksheet.columns = [
-        { key: 'Latitud', width: 14 },
-        { key: 'Longitud', width: 14 },
-        { key: 'Velocidad', width: 16 },
-        { key: 'Ubicación', width: 16 },
-        { key: 'Link', width: 10 },
-        { key: 'Satélites', width: 10 },
-        { key: 'Fecha', width: 20 }
-    ];
-
-    workbook.xlsx.writeBuffer().then((buffer) => {
-        FileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), 'rpt_recorridoGPS_' + plate + '_' + formattedDate + '.xlsx');
-    });
-  }*/
+    } else {
+      alert('Error de autenticación. Por favor, inicia sesión nuevamente.');
+      this.router.navigate(['/login']);
+    }
+  }
 
   exportToPDF(): void {
     try {
@@ -641,7 +688,9 @@ export class MainComponent implements OnInit {
       ): string => {
         const adjustedDate = new Date(date.getTime());
         adjustedDate.setUTCHours(hour, minute, second);
-        return new Date(adjustedDate.getTime() + localTimezoneOffset).toISOString();
+        return new Date(
+          adjustedDate.getTime() + localTimezoneOffset
+        ).toISOString();
       };
 
       const ISODateFrom = adjustToLocalTimezone(this.reportDateFrom, 0, 0, 0);
@@ -667,7 +716,10 @@ export class MainComponent implements OnInit {
         const now = new Date();
         const boliviaOffset = -4 * 60 * 60 * 1000; // UTC -4
         const localDate = new Date(now.getTime() + boliviaOffset);
-        const formattedDate = localDate.toISOString().slice(0, 19).replace('T', ' ');
+        const formattedDate = localDate
+          .toISOString()
+          .slice(0, 19)
+          .replace('T', ' ');
 
         doc.setFontSize(10);
         doc.text(`Generado: ${formattedDate}`, 230, 12);
@@ -702,7 +754,13 @@ export class MainComponent implements OnInit {
 
         try {
           const response: any[] = await this.connectionService
-            .getReportPositions(email, password, this.reportDeviceId, ISODateFrom, ISODateTo)
+            .getReportPositions(
+              email,
+              password,
+              this.reportDeviceId,
+              ISODateFrom,
+              ISODateTo
+            )
             .toPromise();
 
           const tableBody = await Promise.all(
@@ -710,13 +768,15 @@ export class MainComponent implements OnInit {
               const location = await this.getLocationHTML(
                 position.latitude || 'N/A',
                 position.longitude || 'N/A'
-              ).toPromise().catch(() => 'Error al obtener la ubicación');
+              )
+                .toPromise()
+                .catch(() => 'Error al obtener la ubicación');
 
               return [
                 position.latitude || 'N/A',
                 position.longitude || 'N/A',
                 position.speed || 'N/A',
-                location
+                location,
               ];
             })
           );
@@ -729,7 +789,7 @@ export class MainComponent implements OnInit {
               fontSize: 7,
               halign: 'center',
               fillColor: [0, 93, 100],
-              textColor: [255, 255, 255]
+              textColor: [255, 255, 255],
             },
             bodyStyles: { fontSize: 7 },
             theme: 'striped',
@@ -737,8 +797,12 @@ export class MainComponent implements OnInit {
               const text = `Página ${data.pageNumber}`;
               const textWidth = doc.getTextWidth(text);
               doc.setFontSize(8);
-              doc.text(text, (pageWidth - textWidth) / 2, doc.internal.pageSize.height - 10);
-            }
+              doc.text(
+                text,
+                (pageWidth - textWidth) / 2,
+                doc.internal.pageSize.height - 10
+              );
+            },
           });
 
           doc.save(`rpt_recorridoGPS_${plate}_${formattedDate}.pdf`);

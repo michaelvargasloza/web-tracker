@@ -100,7 +100,7 @@
     class="reports-print"
     [ngClass]="{ collapsed: !showPrintReportsContent }"
   >
-    <div class="print-button excel-button" title="Excel">
+    <div class="print-button excel-button" title="Excel" (click)="exportToExcel()">
       <i class="material-icons">table_chart</i>
       <span> Excel</span>
     </div>
