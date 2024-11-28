@@ -537,12 +537,12 @@ export class MainComponent implements OnInit {
           const img = await fetch('./assets/codelab_isologo.png');
 
           const buffer = await img.arrayBuffer();
-        const imageId = workbook.addImage({
+          const imageId = workbook.addImage({
             buffer: buffer,
-            extension: 'png'
-        });
+            extension: 'png',
+          });
 
-        worksheet.addImage(imageId, 'A1:A2');
+          worksheet.addImage(imageId, 'A1:A2');
 
           const now = new Date();
           const boliviaOffset = -4;
@@ -678,23 +678,18 @@ export class MainComponent implements OnInit {
         return;
       }
 
-      const localTimezoneOffset = new Date().getTimezoneOffset() * 60 * 1000;
-
-      const adjustToLocalTimezone = (
-        date: Date,
-        hour: number,
-        minute: number,
-        second: number
-      ): string => {
-        const adjustedDate = new Date(date.getTime());
-        adjustedDate.setUTCHours(hour, minute, second);
-        return new Date(
-          adjustedDate.getTime() + localTimezoneOffset
-        ).toISOString();
-      };
-
-      const ISODateFrom = adjustToLocalTimezone(this.reportDateFrom, 0, 0, 0);
-      const ISODateTo = adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
+      const ISODateFrom = this.adjustToLocalTimezone(
+        this.reportDateFrom,
+        0,
+        0,
+        0
+      );
+      const ISODateTo = this.adjustToLocalTimezone(
+        this.reportDateTo,
+        23,
+        59,
+        59
+      );
 
       const email = this.authService.getEmail();
       const password = this.authService.getPassword();
@@ -709,12 +704,10 @@ export class MainComponent implements OnInit {
       image.src = imageUrl;
 
       image.onload = async () => {
-        // Imagen
-        doc.addImage(image, 'PNG', margin, 10, 24, 12);
+        doc.addImage(image, 'PNG', margin, 10, 17, 12);
 
-        // Generación del reporte
         const now = new Date();
-        const boliviaOffset = -4 * 60 * 60 * 1000; // UTC -4
+        const boliviaOffset = -4 * 60 * 60 * 1000;
         const localDate = new Date(now.getTime() + boliviaOffset);
         const formattedDate = localDate
           .toISOString()
@@ -724,13 +717,11 @@ export class MainComponent implements OnInit {
         doc.setFontSize(10);
         doc.text(`Generado: ${formattedDate}`, 230, 12);
 
-        // Título del reporte
         doc.setFontSize(18);
         doc.text('Recorrido GPS', 120, 28);
 
-        // Parámetros del reporte
         doc.setFontSize(12);
-        doc.setFillColor(0, 93, 100);
+        doc.setFillColor(31, 146, 208);
         doc.rect(margin, 40, pageWidth - margin - margin, 10, 'F');
         doc.setTextColor(255, 255, 255);
         doc.text('Parámetros', margin + 116, 46);
@@ -738,8 +729,8 @@ export class MainComponent implements OnInit {
         doc.setFontSize(10);
         doc.setTextColor(0, 0, 0);
         doc.text(`Placa: ${plate}`, margin + 5, 60);
-        doc.text(`Desde: ${ISODateFrom}`, margin + 5, 65);
-        doc.text(`Hasta: ${ISODateTo}`, margin + 5, 70);
+        doc.text(`Desde: ${this.reportDateFrom}`, margin + 5, 65);
+        doc.text(`Hasta: ${this.reportDateTo}`, margin + 5, 70);
 
         if (!email || !password) {
           alert('Error de autenticación. Por favor, inicia sesión nuevamente.');
@@ -766,29 +757,31 @@ export class MainComponent implements OnInit {
           const tableBody = await Promise.all(
             response.map(async (position) => {
               const location = await this.getLocationHTML(
-                position.latitude || 'N/A',
-                position.longitude || 'N/A'
+                position.latitude || '0',
+                position.longitude || '0'
               )
                 .toPromise()
-                .catch(() => 'Error al obtener la ubicación');
+                .catch(() => '-');
 
               return [
-                position.latitude || 'N/A',
-                position.longitude || 'N/A',
-                position.speed || 'N/A',
+                this.getAdjustedTime(position.deviceTime),
+                position.latitude || '0',
+                position.longitude || '0',
+                (position.altitude || 0).toFixed(2) + ' m',
+                (position.speed || 0).toFixed(2) + ' km/h',
                 location,
               ];
             })
           );
 
           autoTable(doc, {
-            head: [['Latitud', 'Longitud', 'Velocidad', 'Ubicación']],
+            head: [['Fecha', 'Latitud', 'Longitud', 'Altitud', 'Velocidad', 'Ubicación']],
             body: tableBody,
             startY: 80,
             headStyles: {
               fontSize: 7,
               halign: 'center',
-              fillColor: [0, 93, 100],
+              fillColor: [31, 146, 208],
               textColor: [255, 255, 255],
             },
             bodyStyles: { fontSize: 7 },
@@ -953,11 +946,17 @@ export class MainComponent implements OnInit {
     }
   }
 
+  getLocationHTML(latitude: string, longitude: string): Observable<string> {
+    return this.locationService.getLocation(latitude, longitude);
+  }
+
   getAdjustedTime(deviceTime: string): string {
     if (!deviceTime) return '';
 
     const date = new Date(deviceTime);
-    return date.toLocaleString('es-BO', {
+    const adjustedDate = new Date(date.getTime());
+
+    return adjustedDate.toLocaleString(undefined, {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -968,8 +967,17 @@ export class MainComponent implements OnInit {
     });
   }
 
-  getLocationHTML(latitude: string, longitude: string): Observable<string> {
-    return this.locationService.getLocation(latitude, longitude);
+  adjustToLocalTimezone(
+    date: Date,
+    hour: number,
+    minute: number,
+    second: number
+  ) {
+    // Convierte un valor datetime a ISO
+    const localTimezoneOffset = new Date().getTimezoneOffset() * 60 * 1000;
+    const adjustedDate = new Date(date.getTime());
+    adjustedDate.setUTCHours(hour, minute, second);
+    return new Date(adjustedDate.getTime() + localTimezoneOffset).toISOString();
   }
 
   logout() {
