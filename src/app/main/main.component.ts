@@ -500,23 +500,18 @@ export class MainComponent implements OnInit {
       return;
     }
 
-    const localTimezoneOffset = new Date().getTimezoneOffset() * 60 * 1000;
+    const ISODateFrom = this.adjustToLocalTimezone(
+      this.reportDateFrom,
+      0,
+      0,
+      0
+    );
+    const ISODateTo = this.adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
 
-    const adjustToLocalTimezone = (
-      date: Date,
-      hour: number,
-      minute: number,
-      second: number
-    ): string => {
-      const adjustedDate = new Date(date.getTime());
-      adjustedDate.setUTCHours(hour, minute, second);
-      return new Date(
-        adjustedDate.getTime() + localTimezoneOffset
-      ).toISOString();
-    };
-
-    const ISODateFrom = adjustToLocalTimezone(this.reportDateFrom, 0, 0, 0);
-    const ISODateTo = adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
+    const selectedDevice = this.filteredDevices.find(
+      (device) => device.id === this.reportDeviceId
+    );
+    const device = selectedDevice?.name || '-';
 
     const email = this.authService.getEmail();
     const password = this.authService.getPassword();
@@ -532,7 +527,7 @@ export class MainComponent implements OnInit {
         )
         .subscribe(async (response: any[]) => {
           const workbook = new ExcelJS.Workbook();
-          const worksheet = workbook.addWorksheet('Recorrido GPS');
+          const worksheet = workbook.addWorksheet('Posiciones');
 
           const img = await fetch('./assets/codelab_isologo.png');
 
@@ -563,7 +558,7 @@ export class MainComponent implements OnInit {
           worksheet.getCell('F1').font = { bold: true };
 
           worksheet.mergeCells('A3:G3');
-          worksheet.getCell('A3').value = 'Recorrido GPS';
+          worksheet.getCell('A3').value = 'Posiciones';
           worksheet.getCell('A3').alignment = {
             vertical: 'middle',
             horizontal: 'center',
@@ -585,29 +580,27 @@ export class MainComponent implements OnInit {
             bold: true,
           };
 
-          const plate = 'Placa';
-
-          worksheet.getCell('A6').value = 'Placa:';
+          worksheet.getCell('A6').value = 'Dispositivo:';
           worksheet.getCell('A6').font = { bold: true };
-          worksheet.getCell('B6').value = plate;
+          worksheet.getCell('B6').value = device;
 
           worksheet.getCell('C6').value = 'Desde:';
           worksheet.getCell('C6').font = { bold: true };
-          worksheet.getCell('D6').value = ISODateFrom;
+          worksheet.getCell('D6').value = this.getAdjustedTime(ISODateFrom);
 
           worksheet.getCell('E6').value = 'Hasta:';
           worksheet.getCell('E6').font = { bold: true };
           worksheet.mergeCells('F6:G6');
-          worksheet.getCell('F6').value = ISODateTo;
+          worksheet.getCell('F6').value = this.getAdjustedTime(ISODateTo);
 
           const headers = [
+            'Fecha',
             'Latitud',
             'Longitud',
+            'Altitud',
             'Velocidad',
             'Ubicación',
             'Link',
-            'Satélites',
-            'Fecha',
           ];
           headers.forEach((header, index) => {
             const cell = worksheet.getCell(8, index + 1);
@@ -629,9 +622,11 @@ export class MainComponent implements OnInit {
           });
 
           for (const position of response) {
+            const deviceTime = this.getAdjustedTime(position.deviceTime);
             const latitude = position.latitude || '0';
             const longitude = position.longitude || '0';
-            const speed = `${position.speed || '0'} km/h`;
+            const altitude = `${(position.altitude || 0).toFixed(2)} m`;
+            const speed = `${(position.speed || 0).toFixed(2)} km/h`;
 
             const location = await this.getLocationHTML(
               position.latitude || '0',
@@ -640,28 +635,43 @@ export class MainComponent implements OnInit {
               .toPromise()
               .catch(() => 'Error al obtener la ubicación');
 
-            const rowData = [latitude, longitude, speed, location];
+            const rowData = [
+              deviceTime,
+              latitude,
+              longitude,
+              altitude,
+              speed,
+              location,
+              null,
+            ];
             const row = worksheet.addRow(rowData);
 
             row.eachCell((cell) => {
               cell.alignment = { vertical: 'middle', horizontal: 'left' };
             });
+
+            const hyperlinkFormula = `HYPERLINK("https://www.google.com.bo/maps/dir/${latitude},${longitude}/${latitude},${longitude}/@${latitude},${longitude},18z?hl=es", "Ver")`;
+            row.getCell(7).value = { formula: hyperlinkFormula };
+            row.getCell(7).font = {
+              color: { argb: '005D64' },
+              bold: true,
+            };
           }
 
           worksheet.columns = [
+            { key: 'Fecha', width: 20 },
             { key: 'Latitud', width: 14 },
             { key: 'Longitud', width: 14 },
-            { key: 'Velocidad', width: 16 },
-            { key: 'Ubicación', width: 16 },
+            { key: 'Altitud', width: 20 },
+            { key: 'Velocidad', width: 20 },
+            { key: 'Ubicación', width: 20 },
             { key: 'Link', width: 10 },
-            { key: 'Satélites', width: 10 },
-            { key: 'Fecha', width: 20 },
           ];
 
           workbook.xlsx.writeBuffer().then((buffer) => {
             FileSaver.saveAs(
               new Blob([buffer], { type: 'application/octet-stream' }),
-              'rpt_recorridoGPS_' + plate + '_' + formattedDate + '.xlsx'
+              'rpt_posiciones_' + device + '_' + formattedDate + '.xlsx'
             );
           });
         });
@@ -695,9 +705,13 @@ export class MainComponent implements OnInit {
       const password = this.authService.getPassword();
 
       const doc = new jsPDF('l'); // 'l' para modo paisaje
-      const plate = 'Placa';
       const pageWidth = doc.internal.pageSize.width;
       const margin = 14;
+
+      const selectedDevice = this.filteredDevices.find(
+        (device) => device.id === this.reportDeviceId
+      );
+      const device = selectedDevice?.name || '-';
 
       const imageUrl = './assets/codelab_isologo.png';
       const image = new Image();
@@ -718,7 +732,7 @@ export class MainComponent implements OnInit {
         doc.text(`Generado: ${formattedDate}`, 230, 12);
 
         doc.setFontSize(18);
-        doc.text('Recorrido GPS', 120, 28);
+        doc.text('Posiciones', 125, 28);
 
         doc.setFontSize(12);
         doc.setFillColor(31, 146, 208);
@@ -728,9 +742,9 @@ export class MainComponent implements OnInit {
 
         doc.setFontSize(10);
         doc.setTextColor(0, 0, 0);
-        doc.text(`Placa: ${plate}`, margin + 5, 60);
-        doc.text(`Desde: ${this.reportDateFrom}`, margin + 5, 65);
-        doc.text(`Hasta: ${this.reportDateTo}`, margin + 5, 70);
+        doc.text(`Dispositivo: ${device}`, margin + 5, 60);
+        doc.text(`Desde: ${this.getAdjustedTime(ISODateFrom)}`, margin + 5, 65);
+        doc.text(`Hasta: ${this.getAdjustedTime(ISODateTo)}`, margin + 5, 70);
 
         if (!email || !password) {
           alert('Error de autenticación. Por favor, inicia sesión nuevamente.');
@@ -775,7 +789,16 @@ export class MainComponent implements OnInit {
           );
 
           autoTable(doc, {
-            head: [['Fecha', 'Latitud', 'Longitud', 'Altitud', 'Velocidad', 'Ubicación']],
+            head: [
+              [
+                'Fecha',
+                'Latitud',
+                'Longitud',
+                'Altitud',
+                'Velocidad',
+                'Ubicación',
+              ],
+            ],
             body: tableBody,
             startY: 80,
             headStyles: {
@@ -798,7 +821,7 @@ export class MainComponent implements OnInit {
             },
           });
 
-          doc.save(`rpt_recorridoGPS_${plate}_${formattedDate}.pdf`);
+          doc.save(`rpt_posiciones_${device}_${formattedDate}.pdf`);
         } catch (error) {
           console.error('Error al obtener posiciones del reporte:', error);
           alert('Error al generar el reporte. Intenta nuevamente.');
@@ -815,23 +838,26 @@ export class MainComponent implements OnInit {
       return;
     }
 
-    const localTimezoneOffset = new Date().getTimezoneOffset() * 60 * 1000;
+    const ISODateFrom = this.adjustToLocalTimezone(
+      this.reportDateFrom,
+      0,
+      0,
+      0
+    );
+    const ISODateTo = this.adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
 
-    const adjustToLocalTimezone = (
-      date: Date,
-      hour: number,
-      minute: number,
-      second: number
-    ): string => {
-      const adjustedDate = new Date(date.getTime());
-      adjustedDate.setUTCHours(hour, minute, second);
-      return new Date(
-        adjustedDate.getTime() + localTimezoneOffset
-      ).toISOString();
-    };
+    const selectedDevice = this.filteredDevices.find(
+      (device) => device.id === this.reportDeviceId
+    );
+    const device = selectedDevice?.name || '-';
 
-    const ISODateFrom = adjustToLocalTimezone(this.reportDateFrom, 0, 0, 0);
-    const ISODateTo = adjustToLocalTimezone(this.reportDateTo, 23, 59, 59);
+    const now = new Date();
+    const boliviaOffset = -4 * 60 * 60 * 1000;
+    const localDate = new Date(now.getTime() + boliviaOffset);
+    const formattedDate = localDate
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
 
     const email = this.authService.getEmail();
     const password = this.authService.getPassword();
@@ -850,8 +876,8 @@ export class MainComponent implements OnInit {
             const kmlHeader = `<?xml version="1.0" encoding="UTF-8"?>
               <kml xmlns="http://www.opengis.net/kml/2.2">
               <Document>
-                <name>Recorrido GPS</name>
-                <description>Total Radio Systems Ltda.</description>
+                <name>Posiciones</name>
+                <description>Codelab Software</description>
                 <Style id="pointIcon">
                   <IconStyle>
                     <Icon>
@@ -862,7 +888,7 @@ export class MainComponent implements OnInit {
                 <Style id="lineStyle">
                   <LineStyle>
                     <color>FFFD8B08</color>
-                    <width>3</width>
+                    <width>5</width>
                   </LineStyle>
                 </Style>
               `;
@@ -872,7 +898,7 @@ export class MainComponent implements OnInit {
               </kml>`;
 
             let kmlContent = '';
-            kmlContent += `<Folder><name></name>`;
+            kmlContent += `<Folder><name>${device}</name>`;
 
             let coordinates = '';
 
@@ -894,6 +920,10 @@ export class MainComponent implements OnInit {
                       <description><![CDATA[
                         <p>Latitud: ${position.latitude}</p>
                         <p>Longitud: ${position.longitude}</p>
+                        <p>Altitud: ${(position.altitude || 0).toFixed(2)} m</p>
+                        <p>Velocidad: ${(position.speed || 0).toFixed(
+                          2
+                        )} km/h</p>
                         <p>Ubicación: ${location}</p>
                       ]]></description>
                       <styleUrl>#pointIcon</styleUrl>
@@ -931,7 +961,7 @@ export class MainComponent implements OnInit {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `rpt_recorridoGPS.kml`;
+            a.download = `rpt_posiciones_${device}_${formattedDate}.kml`;
             a.click();
             URL.revokeObjectURL(url);
           },
@@ -951,20 +981,18 @@ export class MainComponent implements OnInit {
   }
 
   getAdjustedTime(deviceTime: string): string {
+    // Convierte un valor ISO a datetime
     if (!deviceTime) return '';
 
     const date = new Date(deviceTime);
-    const adjustedDate = new Date(date.getTime());
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
 
-    return adjustedDate.toLocaleString(undefined, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }
 
   adjustToLocalTimezone(
