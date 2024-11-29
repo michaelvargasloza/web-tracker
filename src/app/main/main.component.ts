@@ -573,7 +573,7 @@ export class MainComponent implements OnInit {
           paramCell.fill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: '005D64' },
+            fgColor: { argb: '1f92d0' },
           };
           paramCell.font = {
             color: { argb: 'FFFFFF' },
@@ -608,7 +608,7 @@ export class MainComponent implements OnInit {
             cell.fill = {
               type: 'pattern',
               pattern: 'solid',
-              fgColor: { argb: '005D64' },
+              fgColor: { argb: '1f92d0' },
             };
             cell.font = {
               color: { argb: 'FFFFFF' },
@@ -653,7 +653,7 @@ export class MainComponent implements OnInit {
             const hyperlinkFormula = `HYPERLINK("https://www.google.com.bo/maps/dir/${latitude},${longitude}/${latitude},${longitude}/@${latitude},${longitude},18z?hl=es", "Ver")`;
             row.getCell(7).value = { formula: hyperlinkFormula };
             row.getCell(7).font = {
-              color: { argb: '005D64' },
+              color: { argb: '1f92d0' },
               bold: true,
             };
           }
