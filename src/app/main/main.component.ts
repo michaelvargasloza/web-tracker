@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MainModalComponent } from '../modal/main-modal/main-modal.component';
 import { ReportModalComponent } from '../modal/report-modal/report-modal.component';
+import { InfoModalComponent } from '../modal/info-modal/info-modal.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
@@ -31,6 +32,7 @@ import * as FileSaver from 'file-saver';
     FormsModule,
     MainModalComponent,
     ReportModalComponent,
+    InfoModalComponent,
     MatFormFieldModule,
     MatSelectModule,
     MatInputModule,
@@ -51,6 +53,7 @@ export class MainComponent implements OnInit {
   markers: mapboxgl.Marker[] = [];
   showModal = false;
   showReportModal = false;
+  showInfoModal = false;
   selectedDevice: any;
   ReportLatitude: any;
   ReportLongitude: any;
@@ -370,6 +373,17 @@ export class MainComponent implements OnInit {
 
   closeReportModal() {
     this.showReportModal = false;
+  }
+
+  openInfoModal(longitude: number, latitude: number, deviceTime: string) {
+    this.ReportLongitude = longitude;
+    this.ReportLatitude = latitude;
+    this.ReportDeviceTime = deviceTime;
+    this.showInfoModal = true;
+  }
+
+  closeInfoModal() {
+    this.showInfoModal = false;
   }
 
   onMapStyleChange(event: Event) {

@@ -43,6 +43,16 @@
         >
           battery_full
         </i>
+        <i
+          class="info-icon material-icons"
+          title="Información del dispositivo: {{ device.name }}"
+          (click)="openInfoModal(
+          device.position?.longitude,
+          device.position?.latitude,
+          device.getAdjustedTime()
+        )">
+          info
+        </i>
       </li>
     </ul>
   </div>
@@ -155,3 +165,11 @@
   [ReportDeviceTime]="ReportDeviceTime"
   (close)="closeReportModal()"
 ></app-report-modal>
+
+<app-info-modal
+  *ngIf="showInfoModal"
+  [ReportLongitude]="ReportLongitude"
+  [ReportLatitude]="ReportLatitude"
+  [ReportDeviceTime]="ReportDeviceTime"
+  (close)="closeInfoModal()">
+</app-info-modal>
