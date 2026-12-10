@@ -30,6 +30,8 @@ Todos los cambios notables en este proyecto se documentan en este archivo siguie
 
 ### Security
 - Eliminacion completa del paquete vulnerable `tar` (`CVE-2026-140247`, `CVE-2026-140239`, `CVE-2026-23745`) al actualizar a `@angular/cli@22.3.1`.
+- Eliminacion de `http-proxy-middleware` y `terser` al migrar los builders de `@angular-devkit/build-angular` a `@angular/build@22.3.1`.
+- Correccion de vulnerabilidad en `unzipper` mediante override a `^0.12.5` en `package.json`.
 - Migracion de credenciales de sesion de `localStorage` en texto plano a `sessionStorage` con limpieza de claves heredadas.
 - Sanitizacion contra Formula Injection en exportaciones Excel y escape de entidades XML/CDATA en KML.
 - Incorporacion de cabeceras de seguridad basicas, validacion de `PORT` y middleware global de errores en `server.ts`.
