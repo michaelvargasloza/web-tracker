@@ -1,0 +1,33 @@
+<nav class="device-menu" aria-label="Navegacion principal">
+  <button
+    type="button"
+    class="device-button"
+    [class.active]="isDevicesActive"
+    title="Mapa"
+    (click)="devicesToggled.emit()"
+  >
+    <span class="nav-icon material-icons" aria-hidden="true">map</span>
+    <span>Mapa</span>
+  </button>
+
+  <button
+    type="button"
+    class="device-button"
+    [class.active]="isReportsActive"
+    title="Reportes"
+    (click)="reportsToggled.emit()"
+  >
+    <span class="nav-icon material-icons" aria-hidden="true">assignment</span>
+    <span>Reportes</span>
+  </button>
+
+  <button
+    type="button"
+    class="device-button"
+    title="Salir"
+    (click)="logoutRequested.emit()"
+  >
+    <span class="nav-icon material-icons" aria-hidden="true">logout</span>
+    <span>Salir</span>
+  </button>
+</nav>

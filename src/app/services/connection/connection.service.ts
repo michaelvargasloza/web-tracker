@@ -3,19 +3,26 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../../auth/auth.service';
+import type { Device, Position, UserSession } from '../../core/models/tracking.models';
+
 @Injectable({
   providedIn: 'root',
 })
 export class ConnectionService {
-  private apiUrl = 'http://www.trsrastreo.com.bo:8082/api/session';
-  private devicesUrl = 'http://www.trsrastreo.com.bo:8082/api/devices';
-  private positionsUrl = 'http://www.trsrastreo.com.bo:8082/api/positions';
+  private readonly sessionUrl = `${environment.apiBaseUrl}/session`;
+  private readonly devicesUrl = `${environment.apiBaseUrl}/devices`;
+  private readonly positionsUrl = `${environment.apiBaseUrl}/positions`;
 
-  private userData: any = null;
+  private currentUser: UserSession | null = null;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient,
+    private readonly authService: AuthService
+  ) {}
 
-  login(email: string, password: string): Observable<any> {
+  login(email: string, password: string): Observable<UserSession> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/x-www-form-urlencoded',
       Accept: 'application/json',
@@ -23,49 +30,51 @@ export class ConnectionService {
 
     const body = new HttpParams().set('email', email).set('password', password);
 
-    return this.http.post<any>(this.apiUrl, body.toString(), { headers }).pipe(
-      tap((response) => {
-        this.userData = response;
-      })
-    );
+    return this.http
+      .post<UserSession>(this.sessionUrl, body.toString(), { headers })
+      .pipe(
+        tap((response) => {
+          this.currentUser = response;
+        })
+      );
   }
 
-  getUserData(): any {
-    return this.userData;
+  getUserData(): UserSession | null {
+    return this.currentUser;
   }
 
-  getDevices(email: string, password: string): Observable<any> {
-    const headers = new HttpHeaders({
-      Authorization: 'Basic ' + btoa(`${email}:${password}`),
+  getDevices(): Observable<Device[]> {
+    return this.http.get<Device[]>(this.devicesUrl, {
+      headers: this.createAuthHeaders(),
     });
-
-    return this.http.get<any>(this.devicesUrl, { headers });
   }
 
-  getPositions(email: string, password: string): Observable<any> {
-    const headers = new HttpHeaders({
-      Authorization: 'Basic ' + btoa(`${email}:${password}`),
+  getPositions(): Observable<Position[]> {
+    return this.http.get<Position[]>(this.positionsUrl, {
+      headers: this.createAuthHeaders(),
     });
-
-    return this.http.get<any>(this.positionsUrl, { headers });
   }
 
   getReportPositions(
-    email: string,
-    password: string,
     deviceId: number,
     from: string,
     to: string
-  ): Observable<any> {
-    const headers = new HttpHeaders({
-      Authorization: 'Basic ' + btoa(`${email}:${password}`),
-    });
-
+  ): Observable<Position[]> {
     const params = new HttpParams()
       .set('deviceId', deviceId.toString())
       .set('from', from)
       .set('to', to);
 
-    return this.http.get<any>(this.positionsUrl, { headers, params });
+    return this.http.get<Position[]>(this.positionsUrl, {
+      headers: this.createAuthHeaders(),
+      params,
+    });
+  }
+
+  private createAuthHeaders(): HttpHeaders {
+    const authHeader = this.authService.getAuthorizationHeader();
+    return authHeader
+      ? new HttpHeaders({ Authorization: authHeader })
+      : new HttpHeaders();
   }
 }

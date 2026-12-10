@@ -1,0 +1,132 @@
+.reports-menu {
+  position: fixed;
+  top: 0;
+  bottom: 64px;
+  left: 0;
+  width: 100%;
+  max-width: 100vw;
+  background-color: var(--color-canvas-dark, #0f172a);
+  color: var(--color-text-on-dark, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 4;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  opacity: 1;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.reports-menu.collapsed {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reports-params {
+  padding: 24px 16px;
+}
+
+.reports-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.generate-button {
+  width: 100%;
+  min-height: 48px;
+  background-color: var(--color-accent-primary, #1f92d0);
+  color: var(--color-text-on-dark, #f8fafc);
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.generate-button:hover:not(:disabled) {
+  background-color: var(--color-accent-hover, #1067ae);
+}
+
+.generate-button:disabled {
+  opacity: 0.6;
+}
+
+.reports-print {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  transition: opacity 0.3s ease;
+}
+
+.reports-print.collapsed {
+  display: none;
+  opacity: 0;
+}
+
+.print-button {
+  flex: 1 1 96px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-text-on-dark, #f8fafc);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.print-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.print-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.print-button:focus-visible {
+  outline: 2px solid var(--color-accent-light, #38bdf8);
+  outline-offset: 2px;
+}
+
+.print-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.excel-button {
+  background-color: var(--color-success-light, #16a34a);
+}
+
+.pdf-button {
+  background-color: var(--color-danger-light, #dc2626);
+}
+
+.kml-button {
+  background-color: var(--color-accent-primary, #1f92d0);
+}
+
+@media (min-width: 768px) {
+  .reports-menu {
+    width: 380px;
+    border-right: 1px solid var(--color-border-dark, #334155);
+  }
+}
+
+@media (min-width: 1024px) {
+  .reports-menu {
+    width: 420px;
+  }
+}

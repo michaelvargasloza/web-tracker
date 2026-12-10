@@ -1,21 +1,8 @@
-<div class="modal-content">
-  <h2>Información del Dispositivo</h2>
-  <mat-list>
-    <mat-list-item>
-      <mat-icon class="device-icon">schedule</mat-icon>
-      <span>{{ getAdjustedTime(ReportDeviceTime) }}</span>
-      <button
-        mat-icon-button
-        class="close-button"
-        (click)="closeInfoModal()"
-        aria-label="Cerrar"
-      >
-        <mat-icon>close</mat-icon>
-      </button>
-    </mat-list-item>
-    <mat-list-item>
-      <mat-icon class="device-icon">pin_drop</mat-icon>
-      <span>{{ location }}</span>
-    </mat-list-item>
-  </mat-list>
-</div>
+<app-position-detail-modal
+  title="Informacion del dispositivo"
+  [deviceTime]="reportDeviceTime"
+  [latitude]="reportLatitude"
+  [longitude]="reportLongitude"
+  [shouldShowSpeed]="false"
+  (closeRequested)="closeInfoModal()"
+></app-position-detail-modal>

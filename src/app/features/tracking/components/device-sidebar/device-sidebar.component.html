@@ -1,0 +1,64 @@
+<aside
+  class="device-panel"
+  [class.collapsed]="!isOpen"
+  aria-label="Lista de dispositivos"
+>
+  @if (isOpen) {
+    <div class="device-search">
+      <input
+        type="search"
+        [ngModel]="searchQuery"
+        (ngModelChange)="onSearchChange($event)"
+        placeholder="Buscar dispositivo"
+        aria-label="Buscar dispositivo"
+      />
+    </div>
+
+    <div class="device-list">
+      <ul>
+        @for (device of devices; track device.id) {
+          <li
+            class="device-item"
+            [class.selected]="selectedDeviceId === device.id"
+          >
+            <button
+              type="button"
+              class="device-select-button"
+              (click)="onSelectDevice(device)"
+            >
+              <span class="device-icon material-icons" aria-hidden="true">
+                {{ device.position?.protocol === 'osmand' ? 'smartphone' : 'directions_car' }}
+              </span>
+              <span class="device-info">
+                <span class="device-name">{{ device.name }}</span>
+                <span class="device-status">
+                  {{ device.status === 'online' ? 'En linea' : 'Fuera de linea' }}
+                </span>
+              </span>
+              <span
+                class="battery-icon material-icons"
+                [ngClass]="getBatteryClass(device.position?.attributes?.batteryLevel)"
+                [attr.title]="'Nivel de bateria: ' + (device.position?.attributes?.batteryLevel ?? 0) + '%'"
+                aria-hidden="true"
+              >
+                battery_full
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="info-button"
+              [attr.title]="'Informacion del dispositivo: ' + device.name"
+              [attr.aria-label]="'Informacion del dispositivo ' + device.name"
+              (click)="onInfoClick($event, device)"
+            >
+              <span class="material-icons" aria-hidden="true">info</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty-state">No se encontraron dispositivos.</li>
+        }
+      </ul>
+    </div>
+  }
+</aside>

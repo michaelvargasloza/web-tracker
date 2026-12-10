@@ -1,21 +1,29 @@
-import { Component, OnInit } from '@angular/core';
-import { ConnectionService } from '../services/connection/connection.service';
-import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
+
+import { environment } from '../../environments/environment';
 import { AuthService } from '../auth/auth.service';
+import { ConnectionService } from '../services/connection/connection.service';
 import { PreloaderComponent } from '../preloader/preloader.component';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css'],
-  standalone: true,
+  styleUrl: './login.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule,
     FormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -24,15 +32,20 @@ import { PreloaderComponent } from '../preloader/preloader.component';
   ],
 })
 export class LoginComponent implements OnInit {
-  email: string = '';
-  password: string = '';
-  errorMessage: string = '';
-  loading: boolean = false;
+  readonly appVersion = environment.appVersion;
+
+  email = '';
+  password = '';
+  errorMessage = '';
+  isLoading = false;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
-    private connectionService: ConnectionService,
-    private router: Router,
-    private authService: AuthService
+    private readonly connectionService: ConnectionService,
+    private readonly router: Router,
+    private readonly authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -42,20 +55,29 @@ export class LoginComponent implements OnInit {
   }
 
   onSubmit(): void {
-    this.loading = true;
+    if (!this.email.trim() || !this.password) {
+      this.errorMessage = 'Ingresa tu usuario y password.';
+      return;
+    }
+
+    this.isLoading = true;
     this.errorMessage = '';
-    this.connectionService.login(this.email, this.password).subscribe(
-      () => {
-        this.authService.setCredentials(this.email, this.password);
-        setTimeout(() => {
+
+    this.connectionService
+      .login(this.email.trim(), this.password)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.authService.setCredentials(this.email.trim(), this.password);
+          this.isLoading = false;
+          this.cdr.markForCheck();
           this.router.navigate(['/main']);
-          this.loading = false;
-        }, 2000);
-      },
-      () => {
-        this.errorMessage = 'Usuario o password incorrecto';
-        this.loading = false;
-      }
-    );
+        },
+        error: () => {
+          this.errorMessage = 'Usuario o password incorrecto';
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        },
+      });
   }
 }

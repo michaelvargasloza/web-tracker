@@ -1,0 +1,20 @@
+.map-style {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-light, #e2e8f0);
+  border-radius: 8px;
+  background-color: var(--color-canvas-light, #ffffff);
+  color: var(--color-text-primary, #0f172a);
+  font-size: 0.9375rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 3;
+  cursor: pointer;
+}
+
+.map-style:focus-visible {
+  outline: 2px solid var(--color-accent-primary, #1f92d0);
+  outline-offset: 2px;
+}

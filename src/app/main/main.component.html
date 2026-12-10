@@ -1,175 +1,65 @@
-<div class="device" [ngClass]="{ collapsed: !showDeviceContent }">
-  <div id="device-search" *ngIf="showDeviceContent">
-    <input
-      type="text"
-      [(ngModel)]="searchQuery"
-      (ngModelChange)="filterDevices()"
-      placeholder="Buscar dispositivo"
-    />
-  </div>
-  <div id="device-list" *ngIf="showDeviceContent">
-    <ul>
-      <li
-        *ngFor="let device of filteredDevices"
-        class="device-item"
-        (click)="
-          device.position?.longitude && device.position?.latitude
-            ? zoomToDevice(
-                device.position.longitude,
-                device.position.latitude,
-                device.id
-              )
-            : null;
-          openModal(device)
-        "
-      >
-        <i class="device-icon material-icons">
-          {{
-            device.position?.protocol === "osmand"
-              ? "smartphone"
-              : "directions_car"
-          }}
-        </i>
-        <div class="device-info">
-          {{ device.name }}<br />
-          {{ device.status === "online" ? "En línea" : "Fuera de línea" }}
-        </div>
-        <i
-          class="battery-icon material-icons"
-          [ngClass]="getBatteryClass(device.position?.attributes?.batteryLevel)"
-          title="Nivel de batería: {{
-            device.position?.attributes?.batteryLevel || 0
-          }}%"
-        >
-          battery_full
-        </i>
-        <i
-          class="info-icon material-icons"
-          title="Información del dispositivo: {{ device.name }}"
-          (click)="openInfoModal(
-          device.position?.longitude,
-          device.position?.latitude,
-          device.getAdjustedTime()
-        )">
-          info
-        </i>
-      </li>
-    </ul>
-  </div>
-</div>
+<app-device-sidebar
+  [isOpen]="isDevicePanelOpen"
+  [devices]="filteredDevices"
+  [searchQuery]="searchQuery"
+  [selectedDeviceId]="selectedDeviceId"
+  (searchQueryChange)="onSearchQueryChange($event)"
+  (deviceSelected)="onDeviceSelected($event)"
+  (infoRequested)="onInfoRequested($event)"
+></app-device-sidebar>
 
-<div class="reports-menu" [ngClass]="{ collapsed: !showReportsContent }">
-  <div class="reports-params">
-    <div *ngIf="showReportsContent">
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Dispositivo</mat-label>
-        <mat-select [(value)]="reportDeviceId">
-          <mat-option
-            *ngFor="let device of filteredDevices"
-            [value]="device.id"
-          >
-            {{ device.name }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
+<app-reports-panel
+  [isOpen]="isReportsPanelOpen"
+  [isExportVisible]="isExportVisible"
+  [isBusy]="isReportBusy"
+  [devices]="filteredDevices"
+  (reportRequested)="onGenerateReport($event)"
+  (excelExportRequested)="onExportReport('excel', $event)"
+  (pdfExportRequested)="onExportReport('pdf', $event)"
+  (kmlExportRequested)="onExportReport('kml', $event)"
+  (validationFailed)="onValidationError($event)"
+></app-reports-panel>
 
-      <mat-form-field class="full-width" appearance="fill">
-        <mat-label>Desde</mat-label>
-        <input
-          matInput
-          [matDatepicker]="startDatePicker"
-          [(ngModel)]="reportDateFrom"
-        />
-        <mat-datepicker-toggle
-          matSuffix
-          [for]="startDatePicker"
-        ></mat-datepicker-toggle>
-        <mat-datepicker #startDatePicker></mat-datepicker>
-      </mat-form-field>
+<app-bottom-navigation
+  [isDevicesActive]="isDevicePanelOpen"
+  [isReportsActive]="isReportsPanelOpen"
+  (devicesToggled)="onToggleDevicePanel()"
+  (reportsToggled)="onToggleReportsPanel()"
+  (logoutRequested)="onLogout()"
+></app-bottom-navigation>
 
-      <mat-form-field class="full-width" appearance="fill">
-        <mat-label>Hasta</mat-label>
-        <input
-          matInput
-          [matDatepicker]="endDatePicker"
-          [(ngModel)]="reportDateTo"
-        />
-        <mat-datepicker-toggle
-          matSuffix
-          [for]="endDatePicker"
-        ></mat-datepicker-toggle>
-        <mat-datepicker #endDatePicker></mat-datepicker>
-      </mat-form-field>
+<app-map-style-selector
+  [selectedStyle]="selectedMapStyle"
+  (styleSelected)="onMapStyleChange($event)"
+></app-map-style-selector>
 
-      <button mat-raised-button class="button" (click)="generateReport()">
-        Generar
-      </button>
-    </div>
-  </div>
-  <div
-    class="reports-print"
-    [ngClass]="{ collapsed: !showPrintReportsContent }"
-  >
-    <div class="print-button excel-button" title="Excel" (click)="exportToExcel()">
-      <i class="material-icons">table_chart</i>
-      <span> Excel</span>
-    </div>
-    <div class="print-button pdf-button" title="PDF" (click)="exportToPDF()">
-      <i class="material-icons">picture_as_pdf</i>
-      <span> PDF</span>
-    </div>
-    <div class="print-button kml-button" title="KML" (click)="exportToKml()">
-      <i class="material-icons">map</i>
-      <span> KML</span>
-    </div>
-  </div>
-</div>
+<div id="map" class="map" role="region" aria-label="Mapa de rastreo"></div>
 
-<div class="device-menu">
-  <div class="device-button" title="Mapa" (click)="toggleDeviceContent()">
-    <i class="device-icon material-icons">map</i>
-    <span>Mapa</span>
-  </div>
-  <div class="device-button" title="Reportes" (click)="toggleReportsContent()">
-    <i class="device-icon material-icons">assignment</i>
-    <span>Reportes</span>
-  </div>
-  <div class="device-button" (click)="logout()" title="Salir">
-    <i class="device-icon material-icons">logout</i>
-    <span>Salir</span>
-  </div>
-</div>
+@if (isModalOpen) {
+  <app-main-modal
+    [device]="selectedDevice"
+    (close)="onCloseDeviceModal()"
+  ></app-main-modal>
+}
 
-<div>
-  <select class="map-style" (change)="onMapStyleChange($event)">
-    <option value="mapbox://styles/mapbox/streets-v11">Callejero</option>
-    <option value="mapbox://styles/mapbox/satellite-v9">Satélite</option>
-    <option value="mapbox://styles/mapbox/light-v10">Claro</option>
-    <option value="mapbox://styles/mapbox/dark-v10">Oscuro</option>
-    <option value="mapbox://styles/mapbox/outdoors-v11">Aventura</option>
-  </select>
-</div>
+@if (isReportModalOpen && reportDetail) {
+  <app-report-modal
+    [reportLongitude]="reportDetail.longitude"
+    [reportLatitude]="reportDetail.latitude"
+    [reportDeviceTime]="reportDetail.deviceTime"
+    (close)="onCloseReportModal()"
+  ></app-report-modal>
+}
 
-<div id="map" class="map"></div>
+@if (isInfoModalOpen && reportDetail) {
+  <app-info-modal
+    [reportLongitude]="reportDetail.longitude"
+    [reportLatitude]="reportDetail.latitude"
+    [reportDeviceTime]="reportDetail.deviceTime"
+    (close)="onCloseInfoModal()"
+  ></app-info-modal>
+}
 
-<app-main-modal
-  *ngIf="showModal"
-  [device]="selectedDevice"
-  (close)="closeModal()"
-></app-main-modal>
-
-<app-report-modal
-  *ngIf="showReportModal"
-  [ReportLongitude]="ReportLongitude"
-  [ReportLatitude]="ReportLatitude"
-  [ReportDeviceTime]="ReportDeviceTime"
-  (close)="closeReportModal()"
-></app-report-modal>
-
-<app-info-modal
-  *ngIf="showInfoModal"
-  [ReportLongitude]="ReportLongitude"
-  [ReportLatitude]="ReportLatitude"
-  [ReportDeviceTime]="ReportDeviceTime"
-  (close)="closeInfoModal()">
-</app-info-modal>
+@if (isReportBusy) {
+  <app-preloader></app-preloader>
+}

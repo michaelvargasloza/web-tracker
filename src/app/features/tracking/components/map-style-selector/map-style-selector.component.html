@@ -1,0 +1,10 @@
+<select
+  class="map-style"
+  [value]="selectedStyle"
+  (change)="onStyleChange($event)"
+  aria-label="Estilo del mapa"
+>
+  @for (option of styleOptions; track option.value) {
+    <option [value]="option.value">{{ option.label }}</option>
+  }
+</select>

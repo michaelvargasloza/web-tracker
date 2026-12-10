@@ -1,27 +1,9 @@
-<div class="modal-content">
-  <mat-list>
-    <mat-list-item>
-      <span>{{ device?.name }}</span>
-      <button
-        mat-icon-button
-        class="close-button"
-        (click)="closeModal()"
-        aria-label="Cerrar"
-      >
-        <mat-icon>close</mat-icon>
-      </button>
-    </mat-list-item>
-    <mat-list-item>
-      <mat-icon class="device-icon">schedule</mat-icon>
-      <span>{{ getAdjustedTime(device?.position?.deviceTime) }}</span>
-    </mat-list-item>
-    <mat-list-item>
-      <mat-icon class="device-icon">speed</mat-icon>
-      <span>{{ round(device?.position?.speed * 1.852, 2) }} km/h</span>
-    </mat-list-item>
-    <mat-list-item>
-      <mat-icon class="device-icon">pin_drop</mat-icon>
-      <span>{{ location }}</span>
-    </mat-list-item>
-  </mat-list>
-</div>
+<app-position-detail-modal
+  [title]="device?.name ?? ''"
+  [deviceTime]="device?.position?.deviceTime ?? ''"
+  [latitude]="device?.position?.latitude"
+  [longitude]="device?.position?.longitude"
+  [speedInKnots]="device?.position?.speed"
+  [shouldShowSpeed]="true"
+  (closeRequested)="closeModal()"
+></app-position-detail-modal>

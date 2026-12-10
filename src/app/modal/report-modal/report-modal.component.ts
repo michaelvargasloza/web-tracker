@@ -1,80 +1,21 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { LocationService } from './../../services/location/location.service';
-import { Observable } from 'rxjs';
-import { MatGridListModule } from '@angular/material/grid-list';
-import { MatButtonModule } from '@angular/material/button';
-import { MatListModule } from '@angular/material/list';
-import { MatIconModule } from '@angular/material/icon';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+
+import { PositionDetailModalComponent } from '../../shared/components/position-detail-modal/position-detail-modal.component';
 
 @Component({
   selector: 'app-report-modal',
-  standalone: true,
-  imports: [MatGridListModule, MatButtonModule, MatListModule, MatIconModule],
+  imports: [PositionDetailModalComponent],
   templateUrl: './report-modal.component.html',
   styleUrl: './report-modal.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ReportModalComponent implements OnInit {
-  @Input() ReportLongitude!: number;
-  @Input() ReportLatitude!: number;
-  @Input() ReportDeviceTime!: string;
+export class ReportModalComponent {
+  @Input() reportLongitude?: number;
+  @Input() reportLatitude?: number;
+  @Input() reportDeviceTime = '';
   @Output() close = new EventEmitter<void>();
 
-  location: string | undefined;
-
-  constructor(private locationService: LocationService) {}
-
-  ngOnInit(): void {
-    if (this.ReportLatitude && this.ReportLongitude) {
-      this.getLocationHTML(
-        this.ReportLatitude.toString(),
-        this.ReportLongitude.toString()
-      ).subscribe(
-        (location) => {
-          this.location = location;
-        },
-        () => {
-          this.location = 'Error al obtener la ubicación';
-        }
-      );
-    }
-  }
-
-  ngOnChanges(): void {
-    if (this.ReportLatitude && this.ReportLongitude) {
-      this.getLocationHTML(
-        this.ReportLatitude.toString(),
-        this.ReportLongitude.toString()
-      ).subscribe(
-        (location) => {
-          this.location = location;
-        },
-        () => {
-          this.location = 'Error al obtener la ubicación';
-        }
-      );
-    }
-  }
-
-  getLocationHTML(latitude: string, longitude: string): Observable<string> {
-    return this.locationService.getLocation(latitude, longitude);
-  }
-
-  closeReportModal() {
+  closeReportModal(): void {
     this.close.emit();
-  }
-
-  getAdjustedTime(deviceTime: string): string {
-    if (!deviceTime) return '';
-
-    const date = new Date(deviceTime);
-    return date.toLocaleString('es-BO', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
   }
 }

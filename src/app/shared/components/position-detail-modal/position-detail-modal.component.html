@@ -1,0 +1,35 @@
+<div class="modal-content" role="dialog" [attr.aria-label]="title || 'Detalle de posicion'">
+  <div class="modal-header">
+    @if (title) {
+      <h2 class="modal-title">{{ title }}</h2>
+    }
+    <button
+      mat-icon-button
+      type="button"
+      class="close-button"
+      (click)="onClose()"
+      aria-label="Cerrar"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-list>
+    <mat-list-item>
+      <mat-icon class="detail-icon">schedule</mat-icon>
+      <span>{{ formattedTime || '-' }}</span>
+    </mat-list-item>
+
+    @if (shouldShowSpeed) {
+      <mat-list-item>
+        <mat-icon class="detail-icon">speed</mat-icon>
+        <span>{{ formattedSpeedKmh }} km/h</span>
+      </mat-list-item>
+    }
+
+    <mat-list-item>
+      <mat-icon class="detail-icon">pin_drop</mat-icon>
+      <span>{{ locationText || '-' }}</span>
+    </mat-list-item>
+  </mat-list>
+</div>

@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  selector: 'app-preloader',
-  standalone: true,
-  imports: [],
-  templateUrl: './preloader.component.html',
-  styleUrl: './preloader.component.css',
+    selector: 'app-preloader',
+    imports: [],
+    templateUrl: './preloader.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './preloader.component.css'
 })
 export class PreloaderComponent {}

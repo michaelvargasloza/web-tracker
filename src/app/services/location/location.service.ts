@@ -1,40 +1,50 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { map, catchError, shareReplay } from 'rxjs/operators';
+import { catchError, map, shareReplay } from 'rxjs/operators';
+
+import { environment } from '../../../environments/environment';
+
+const LOCATION_FALLBACK = '-';
+const LOCATION_ERROR_MESSAGE = 'Error al obtener la ubicacion';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LocationService {
-  private readonly endpoint =
-    'https://geocode-maps.wialon.com/hst-api.wialon.com/gis_geocode';
-  private readonly flags = '1255211008';
-  private readonly uid = '17029650';
-  private cache = new Map<string, Observable<string>>();
+  private readonly cache = new Map<string, Observable<string>>();
 
-  constructor(private http: HttpClient) {}
+  constructor(private readonly http: HttpClient) {}
 
-  getLocation(lat: string, lon: string): Observable<string> {
-    const cacheKey = `${lat},${lon}`;
-    if (this.cache.has(cacheKey)) {
-      return this.cache.get(cacheKey)!;
+  getLocation(latitude: number | string, longitude: number | string): Observable<string> {
+    const latStr = String(latitude);
+    const lonStr = String(longitude);
+    const cacheKey = `${latStr},${lonStr}`;
+
+    const cached$ = this.cache.get(cacheKey);
+    if (cached$) {
+      return cached$;
     }
 
-    const coords = JSON.stringify([{ lon: `${lon}`, lat: `${lat}` }]);
-    const url = `${this.endpoint}?coords=${coords}&flags=${this.flags}&uid=${this.uid}`;
+    const coords = JSON.stringify([{ lon: lonStr, lat: latStr }]);
+    const params = new HttpParams()
+      .set('coords', coords)
+      .set('flags', environment.geocodeFlags)
+      .set('uid', environment.geocodeUid);
 
-    const location$ = this.http.get<any[]>(url).pipe(
-      map((data) => {
-        return data && data.length > 0 ? data[0] : '-';
-      }),
-      catchError((err) => {
-        return of('Error al obtener la ubicación');
-      }),
-      shareReplay(1)
-    );
+    const location$ = this.http
+      .get<string[]>(environment.geocodeEndpoint, { params })
+      .pipe(
+        map((data) => (Array.isArray(data) && data.length > 0 ? data[0] : LOCATION_FALLBACK)),
+        catchError(() => of(LOCATION_ERROR_MESSAGE)),
+        shareReplay(1)
+      );
 
     this.cache.set(cacheKey, location$);
     return location$;
+  }
+
+  clearCache(): void {
+    this.cache.clear();
   }
 }
