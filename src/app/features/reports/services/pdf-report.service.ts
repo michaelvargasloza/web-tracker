@@ -25,7 +25,7 @@ export class PdfReportService {
     isoDateFrom: string,
     isoDateTo: string
   ): Promise<void> {
-    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    const [{ jsPDF }, { autoTable }] = await Promise.all([
       import('jspdf'),
       import('jspdf-autotable'),
     ]);

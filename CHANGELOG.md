@@ -30,8 +30,9 @@ Todos los cambios notables en este proyecto se documentan en este archivo siguie
 
 ### Security
 - Eliminacion completa del paquete vulnerable `tar` (`CVE-2026-140247`, `CVE-2026-140239`, `CVE-2026-23745`) al actualizar a `@angular/cli@22.3.1`.
-- Eliminacion de `http-proxy-middleware` y `terser` al migrar los builders de `@angular-devkit/build-angular` a `@angular/build@22.3.1`.
-- Correccion de vulnerabilidad en `unzipper` mediante override a `^0.12.5` en `package.json`.
+- Eliminacion de `http-proxy-middleware` al migrar los builders de `@angular-devkit/build-angular` a `@angular/build@22.3.1`.
+- Actualizacion de `jspdf` a `^4.2.1` (con `dompurify@3.5.1`) y `jspdf-autotable` a `^5.0.9`, adaptando `PdfReportService` a exports nombrados para resolver 33 alertas de seguridad (2 criticas y 9 altas).
+- Correccion de vulnerabilidades en `unzipper` (`^0.12.5`) y `uuid` (`^11.1.1`) mediante `overrides` en `package.json`, y parcheo de `terser` a `5.51.4`.
 - Migracion de credenciales de sesion de `localStorage` en texto plano a `sessionStorage` con limpieza de claves heredadas.
 - Sanitizacion contra Formula Injection en exportaciones Excel y escape de entidades XML/CDATA en KML.
 - Incorporacion de cabeceras de seguridad basicas, validacion de `PORT` y middleware global de errores en `server.ts`.
